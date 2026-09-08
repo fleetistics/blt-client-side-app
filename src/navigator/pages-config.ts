@@ -4,6 +4,7 @@ import { EditUserProfile } from '@/pages/user/EditUserProfile';
 import { ReportIssuePage } from '@/pages/core/ReportIssuePage';
 import { CrashTestPage } from '@/pages/test/CrashTestPage';
 import { MapPage } from '@/pages/map/MapPage';
+import { JoinTeamPage } from '@/pages/team/join-team';
 
 export type NavigatorPages = {
     TfTestingPage: undefined;
@@ -17,6 +18,7 @@ export type NavigatorPages = {
     EditProfile: undefined;
     JoinSearchParty_UserInfo:undefined;
     JoinSearchParty: { joinKey?: string };
+    JoinTeamPage: { joinKey?: string } | undefined;
     CreateSearchParty_UserInfo: undefined;
     CreateSearchParty_ShowCode: undefined;
     CreateSearchParty_Details: undefined;
@@ -51,6 +53,10 @@ const corePages: NavigatorItem[] = [
     {
         name: 'MainMap',
         component: MapPage
+    },
+    {
+        name: 'JoinTeamPage',
+        component: JoinTeamPage
     }
 ];
 
