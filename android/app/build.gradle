@@ -90,13 +90,13 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.pubsafe.baseapp"
+    namespace "com.pubsafe.blt"
     defaultConfig {
-        applicationId "com.pubsafe.baseapp"
+        applicationId "com.pubsafe.blt"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         manifestPlaceholders = [
             MAPS_API_KEY: secretsProps.getProperty("MAPS_API_KEY", ""),
             BG_GEO_LICENSE_ANDROID: secretsProps.getProperty("BG_GEO_LICENSE_ANDROID", "")
