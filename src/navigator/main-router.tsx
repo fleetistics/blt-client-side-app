@@ -9,6 +9,7 @@ import { NAV_THEME } from '@/uiColorScheme/constants';
 import Toast from 'react-native-toast-message';
 
 import { toastConfig } from '@/uiColorScheme/toast-config';
+import { BltSessionProvider } from '@/design-analisis/dataLayer/hooks/bltSessionContext';
 
 const Stack = createNativeStackNavigator<NavigatorPages>();
 
@@ -17,12 +18,14 @@ export function MainRouter() {
     const previousRouteName = React.useRef<string | undefined>(undefined);
     const { colorScheme } = useColorScheme();
 
-    return (<>
+    return (<BltSessionProvider><>
         <NavigationContainer
             theme={NAV_THEME[colorScheme]}
             ref={navigationRef}
             onReady={() => {
-                navigationRef.current?.navigate('RootPage');
+                // App entry point: Blue Locate Tactical's own splash/onboarding flow
+                // (design-analisis/pages/onboarding) rather than the scaffold RootPage.
+                navigationRef.current?.navigate('BltSplashPage');
             }}
             onStateChange={(state) => {
                 let currentRouteName = state?.routes[state.index]?.name;
@@ -44,5 +47,5 @@ export function MainRouter() {
             </View>
         </NavigationContainer>
         <Toast position='top' visibilityTime={2000} config={toastConfig} />
-    </>);
+    </></BltSessionProvider>);
 }
