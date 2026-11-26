@@ -2,7 +2,7 @@ import * as React from 'react';
 import { View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { appPages, NavigatorPages } from './pages-config';
+import { appPages, INITIAL_PAGE, NavigatorPages } from './pages-config';
 import { navigationRef } from './navigation-ref';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
 import { NAV_THEME } from '@/uiColorScheme/constants';
@@ -21,9 +21,6 @@ export function MainRouter() {
         <NavigationContainer
             theme={NAV_THEME[colorScheme]}
             ref={navigationRef}
-            onReady={() => {
-                navigationRef.current?.navigate('RootPage');
-            }}
             onStateChange={(state) => {
                 let currentRouteName = state?.routes[state.index]?.name;
                 if (currentRouteName != null && currentRouteName !== previousRouteName.current) {
@@ -34,7 +31,7 @@ export function MainRouter() {
             }}
         >
             <View style={{ flex: 1 }}>
-                <Stack.Navigator id="MainStack" screenOptions={{ animation: 'slide_from_right', headerShown: false, gestureEnabled: true }}  >
+                <Stack.Navigator id="MainStack" initialRouteName={INITIAL_PAGE} screenOptions={{ animation: 'slide_from_right', headerShown: false, gestureEnabled: true }}  >
                     {
                         pages.map(item => {
                             return <Stack.Screen key={item.name!} name={item.name!} component={item.component!} options={item.options} initialParams={item.initialParams} />

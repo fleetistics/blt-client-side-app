@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:519077466511:android:4453935c53d261f889fbfa",
         "android_client_info": {
-          "package_name": "com.pubsafe.baseapp"
+          "package_name": "com.pubsafe.blt"
         }
       },
       "oauth_client": [
@@ -34,7 +34,7 @@
               "client_id": "519077466511-e76hbat11p1io6f8hsbhmb5p1e03g46e.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.pubsafe.baseapp",
+                "bundle_id": "com.pubsafe.blt",
                 "app_store_id": "1662368813"
               }
             }

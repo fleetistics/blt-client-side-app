@@ -1,0 +1,12 @@
+<resources>
+
+    <!-- Android 12+: the system splash can't draw a gradient, so use a matching solid color and no icon;
+         the gradient layout is then shown by react-native-splash-view. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash_gradient</item>
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_gradient_top</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+
+</resources>

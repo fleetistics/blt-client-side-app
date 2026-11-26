@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="97.75 317.75 884.5 884.5" width="884.5" height="884.5">
+  <g stroke="#f97400" stroke-width="4.5" opacity="0.95" fill="none">
+    <circle cx="540" cy="760" r="440"/>
+    <circle cx="540" cy="760" r="335"/>
+    <circle cx="540" cy="760" r="230"/>
+    <circle cx="540" cy="760" r="125"/>
+    <line x1="100" y1="760" x2="980" y2="760"/>
+    <line x1="540" y1="320" x2="540" y2="1200"/>
+  </g>
+  <g><circle cx="619" cy="576" r="36" fill="#1e3a5f"/><circle cx="619" cy="576" r="18" fill="#fff"/><circle cx="619" cy="576" r="10" fill="#5b9bd5"/></g>
+  <g><circle cx="359" cy="678" r="36" fill="#1e3a5f"/><circle cx="359" cy="678" r="18" fill="#fff"/><circle cx="359" cy="678" r="10" fill="#5b9bd5"/></g>
+  <g><circle cx="680" cy="728" r="36" fill="#1e3a5f"/><circle cx="680" cy="728" r="18" fill="#fff"/><circle cx="680" cy="728" r="10" fill="#5b9bd5"/></g>
+  <g><circle cx="280" cy="828" r="36" fill="#1e3a5f"/><circle cx="280" cy="828" r="18" fill="#fff"/><circle cx="280" cy="828" r="10" fill="#5b9bd5"/></g>
+  <g><circle cx="480" cy="888" r="36" fill="#1e3a5f"/><circle cx="480" cy="888" r="18" fill="#fff"/><circle cx="480" cy="888" r="10" fill="#5b9bd5"/></g>
+  <g><circle cx="760" cy="918" r="36" fill="#1e3a5f"/><circle cx="760" cy="918" r="18" fill="#fff"/><circle cx="760" cy="918" r="10" fill="#5b9bd5"/></g>
+  <path d="M540 725 C516 725 497 744 497 768 C497 800 540 838 540 838 C540 838 583 800 583 768 C583 744 564 725 540 725 Z" fill="#f97400"/>
+  <circle cx="540" cy="768" r="17" fill="#2156d9"/>
+</svg>

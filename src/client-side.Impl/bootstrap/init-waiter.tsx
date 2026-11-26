@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
 import { InitAppBackground } from './init-app-background';
 
 
@@ -10,11 +10,15 @@ export type InitWaiterProps = {
 
 export function InitWaiter(props: InitWaiterProps) {
   return (
-    <InitAppBackground>
-      <View style={{ alignItems: 'center', gap: 8 }}>
-        <ActivityIndicator size="large" />
-        <Text>{props.loadingLabel ?? 'Loading...'}</Text>
-      </View>
-    </InitAppBackground>
+    <InitAppBackground
+      slot={
+        <>
+          <ActivityIndicator size="large" color="#fff" />
+          <Text style={{ color: '#fff', fontSize: 12, fontWeight: 'bold' }}>
+            {props.loadingLabel ?? 'Loading...'}
+          </Text>
+        </>
+      }
+    />
   );
 }

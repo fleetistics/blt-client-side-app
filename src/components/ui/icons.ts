@@ -4,6 +4,7 @@ import {
   CarFront,
   Check,
   ChevronLeft,
+  CircleCheck,
   ChevronRight,
   Dog,
   Eye,
@@ -38,9 +39,9 @@ function iconWithClassName(icon: LucideIcon) {
   });
 }
 
-[Bike, Camera, CarFront, Check, ChevronLeft, ChevronRight, Dog, Eye, EyeOff, Footprints, Gauge, ImagePlus, Navigation, Plane, QrCode, Sailboat, Shield, Tractor, Trash2, Truck, Video, X, Zap].forEach(
+[Bike, Camera, CarFront, Check, ChevronLeft, ChevronRight, CircleCheck, Dog, Eye, EyeOff, Footprints, Gauge, ImagePlus, Navigation, Plane, QrCode, Sailboat, Shield, Tractor, Trash2, Truck, Video, X, Zap].forEach(
   iconWithClassName
 );
 
-export { Bike, Camera, CarFront, Check, ChevronLeft, ChevronRight, Dog, Eye, EyeOff, Footprints, Gauge, ImagePlus, Navigation, Plane, QrCode, Sailboat, Shield, Tractor, Trash2, Truck, Video, X, Zap };
+export { Bike, Camera, CarFront, Check, ChevronLeft, ChevronRight, CircleCheck, Dog, Eye, EyeOff, Footprints, Gauge, ImagePlus, Navigation, Plane, QrCode, Sailboat, Shield, Tractor, Trash2, Truck, Video, X, Zap };
 export type { LucideIcon };

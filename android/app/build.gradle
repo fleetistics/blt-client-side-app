@@ -89,18 +89,25 @@ if (secretsPropsFile.exists()) {
     secretsPropsFile.withInputStream { secretsProps.load(it) }
 }
 
+// Single source of truth for the RN component name: app.json "name" (same value index.js registers).
+def appJsonName = new groovy.json.JsonSlurper().parse(file("../../app.json")).name
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.pubsafe.baseapp"
+    namespace "com.pubsafe.blt"
+    buildFeatures {
+        buildConfig true
+    }
     defaultConfig {
-        applicationId "com.pubsafe.baseapp"
+        applicationId "com.pubsafe.blt"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0"
+        versionCode 1
+        versionName "0.0.1"
+        buildConfigField "String", "MAIN_COMPONENT_NAME", "\"${appJsonName}\""
         manifestPlaceholders = [
             MAPS_API_KEY: secretsProps.getProperty("MAPS_API_KEY", ""),
             BG_GEO_LICENSE_ANDROID: secretsProps.getProperty("BG_GEO_LICENSE_ANDROID", "")
@@ -141,6 +148,9 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
+    // Renders the original SVGs (radar, badge) on the native splash without conversion
+    implementation("com.caverock:androidsvg-aar:1.4")
 
     // Detox (see e2e/, .detoxrc.js) — version must match the `detox` npm package (package.json).
     androidTestImplementation('com.wix:detox:20.51.4')

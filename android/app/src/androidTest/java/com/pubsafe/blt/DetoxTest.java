@@ -1,4 +1,4 @@
-package com.pubsafe.baseapp;
+package com.pubsafe.blt;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.rule.ActivityTestRule;

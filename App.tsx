@@ -39,6 +39,7 @@ import { MobileSessionKeyStore } from '@/client-side.Impl/userSession/MobileSess
 import { USER_SESSION_CONSTS } from '@/client-side.Impl/config/userSession-consts';
 import { setRefreshFetchFn } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { createTimerFreeFetch } from '@/client-side.Impl/network/timer-free-fetch';
+import { InitAppBackground } from '@/client-side.Impl/bootstrap/init-app-background';
 
 
 // Registered at module load (not in an effect) so child components can use them from their first mount.
@@ -75,7 +76,7 @@ function App({ e2eMockMap }: AppProps) {
     void initI18n(reactNativeI18nPlatform, { noTranslation: true });
     setTimeout(() => {
       hideSplash();
-    }, 50);
+    }, 10);
   }, []);
 
   // Background translation refresh — mount once at the app root, after the initI18n()

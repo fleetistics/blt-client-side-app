@@ -1,16 +1,22 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { GetStartedPage } from '@/pages/core/get-started';
+import { TermsOfUsePage } from '@/pages/core/terms-of-use';
+import { FirstChoicePage } from '@/pages/core/first-choice';
 import { InitialPage } from '@/pages/test/InitialPage';
 import { RootPage } from '@/pages/test/RootPage';
 import { EditUserProfile } from '@/pages/user/EditUserProfile';
-import { ReportIssuePage } from '@/pages/core/ReportIssuePage';
+import { ReportIssuePage } from '@/pages/system/ReportIssuePage';
 import { CrashTestPage } from '@/pages/test/CrashTestPage';
 import { MapPage } from '@/pages/map/MapPage';
 import { JoinTeamPage } from '@/pages/team/join-team';
 import { CreateTeamPage } from '@/pages/team/create-team';
 import { TeamDetailsPage } from '@/pages/team/team-details';
+import { CreateMissionPage } from '@/pages/mission/create-mission';
 
 export type NavigatorPages = {
     TfTestingPage: undefined;
+    GetStartedPage: undefined;
+    FirstChoicePage: undefined;
     InitialPage: undefined;
     RootPage: undefined;
     EditUserProfile: undefined;
@@ -30,6 +36,7 @@ export type NavigatorPages = {
     JoinTeamPage: { joinKey?: string } | undefined;
     CreateTeamPage: undefined;
     TeamDetailsPage: undefined;
+    CreateMissionPage: undefined;
     UpdatesPage: undefined;
     SettingsPage: undefined;
 }
@@ -37,8 +44,22 @@ export type NavigatorPages = {
 /** Props injected by the navigator into a page registered as a screen. */
 export type ScreenProps<T extends keyof NavigatorPages> = NativeStackScreenProps<NavigatorPages, T>;
 
+export const INITIAL_PAGE: keyof NavigatorPages = 'GetStartedPage';
+
 const corePages: NavigatorItem[] = [
 
+    {
+        name: 'GetStartedPage',
+        component: GetStartedPage
+    },
+    {
+        name: 'FirstChoicePage',
+        component: FirstChoicePage
+    },
+    {
+        name: 'TermsOfUse',
+        component: TermsOfUsePage
+    },
     {
         name: 'InitialPage',
         component: InitialPage
@@ -74,6 +95,10 @@ const corePages: NavigatorItem[] = [
     {
         name: 'TeamDetailsPage',
         component: TeamDetailsPage
+    },
+    {
+        name: 'CreateMissionPage',
+        component: CreateMissionPage
     }
 ];
 

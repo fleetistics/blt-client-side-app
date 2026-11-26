@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">BaseApp</string>
+    <string name="splash_title">BLUE LOCATE
+TACTICAL<sup><small>™</small></sup></string>
+    <string name="splash_tagline">LOCATION AWARENESS. OFFICER SAFETY.</string>
+    <string name="splash_powered_by">Powered by PubSafe, Inc.</string>
+    <string name="splash_badge_text">POLICE</string>
 </resources>
