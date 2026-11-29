@@ -18,13 +18,13 @@ export function FirstChoicePage({ navigation }: ScreenProps<'FirstChoicePage'>) 
         <View className="items-center rounded-[20px] bg-card px-6 pb-6 pt-7 shadow-lg">
           <PoliceBadge size={96} />
           <Text className="mb-8 mt-3 text-center text-3xl font-bold text-card-foreground">Blue Locate Tactical</Text>
-          <Button className="h-14 w-full rounded-xl" onPress={() => navigation.navigate('CreateMissionPage')}>
+          <Button className="h-14 w-full rounded-xl" onPress={() => navigation.navigate('TermsOfUse', { nextPageName: 'CreateMissionPage' })}>
             <Text className="text-base font-bold">Create New Team</Text>
           </Button>
           <Button
             variant="outline"
             className="mt-3 h-14 w-full rounded-xl border-2 border-primary bg-card"
-            onPress={() => navigation.navigate('JoinTeamPage')}
+            onPress={() => navigation.navigate('TermsOfUse', { nextPageName: 'JoinMissionYourInfoPage' })}
           >
             <Text className="text-base font-bold text-primary">Join Existing Team</Text>
           </Button>

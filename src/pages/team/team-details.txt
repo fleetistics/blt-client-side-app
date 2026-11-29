@@ -12,7 +12,7 @@ import { EditTeamDetailsForm, EditTeamDetailsHelper } from '@/client-side.Common
 import { TeamMediaGroupKey } from '@/client-side.Commons/dataLayer/model/team/team-const';
 import type { TeamDetailsPatchDto } from '@/client-side.Commons/dataLayer/open-api';
 import type { TeamCreatePatchDto } from '@/client-side.Commons/dataLayer/open-api/models/TeamCreatePatchDto';
-import { LocationService } from '@/app.Commons/services/location/locationService';
+import { LocationService } from '@/app.Commons/services/location/location-service';
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
 import { TeamContextService } from '@/app.Commons/services/team/teamContextService';
 import { notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';

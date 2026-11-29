@@ -1,0 +1,333 @@
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
+import { X } from '@/components/ui/icons';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/app.Commons/components/controls/button';
+import { Text } from '@/app.Commons/components/controls/text';
+import { ControlField } from '@/app.Commons/components/form/control-field';
+import { SubmitButton } from '@/app.Commons/components/form/submit-button';
+import { MediaSelector } from '@/app.Commons/components/image/media-selector';
+import { DateTimeField } from '@/app.Commons/components/form/date-time-field';
+import { SelectField } from '@/app.Commons/components/form/select-field';
+import { PhoneField } from '@/app.Commons/components/form/phone-field';
+import { useGetCreatingMissionQuery, usePatchCreatingMissionMutation, useStartMissionMutation } from '@/client-side.Commons/dataLayer/api/company/missionApi';
+import { EditMissionDetailsHelper } from '@/client-side.Commons/dataLayer/model/mission/edit-mission-details';
+import { MissionMediaGroupKey } from '@/client-side.Commons/dataLayer/model/mission/mission-const';
+import type { MissionCreatePatchDto, MissionDetailsPatchDto } from '@/client-side.Commons/dataLayer/open-api';
+import type { EditCreatingMission } from '@/pages/mission/create/create-mission';
+import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
+import { notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';
+import { checkSessionAsync, createStandaloneRefreshApi, refreshAccessToken } from '@/client-side.Commons/userSession/userSessionApi';
+import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
+import { BuildFormPatchValue } from '@/client-side.Commons/helpers/form-helper';
+import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
+import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
+import type { ScreenProps } from '@/navigator/pages-config';
+import { LocationReportEnabledManager } from '@/client-side.Impl/services/location-report-enabler';
+import { LocationService } from '@/app.Commons/services/location/location-service';
+import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
+
+const SEX_OPTIONS = ['Male', 'Female', 'Other', 'Unknown'] as const;
+const RACE_OPTIONS = ['White', 'Black', 'Hispanic', 'Asian', 'Other', 'Unknown'] as const;
+
+export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPage'>) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const creatingMission = useGetCreatingMissionQuery();
+  const [patchCreatingMission] = usePatchCreatingMissionMutation();
+  const [startMissionMutation] = useStartMissionMutation();
+
+  const isSubmittingRef = useRef(false);
+  const formInitializedRef = useRef(false);
+  const loadErrorShownRef = useRef(false);
+
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { dirtyFields, isSubmitting },
+  } = useForm<EditCreatingMission>({});
+
+  // creatingMission.data is null (not an error) when the user has no mission in progress.
+  const isLoaded = creatingMission.isSuccess;
+  const hasLoadError = creatingMission.isError;
+  const isLoading = !isLoaded && !hasLoadError;
+  const missionId = creatingMission.data?.Mission?.Id;
+
+  const fieldsEditable = isLoaded && !!missionId && !isSubmitting;
+
+  // A failed load leaves nothing to edit: tell the user, and send them back to the initial page
+  // once they close the alert.
+  useEffect(() => {
+    if (!hasLoadError || loadErrorShownRef.current) return;
+    loadErrorShownRef.current = true;
+    GlobalAlert.ShowError(getErrorMessage(creatingMission.error), t('Could not load the mission data'), undefined, () =>
+      navigation.replace('FirstChoicePage')
+    );
+  }, [hasLoadError, creatingMission.error, navigation, t]);
+
+  // Runs once, when creatingMission has loaded successfully. Not re-run on later cache refreshes
+  // (patch/start upsert creatingMission), which would wipe what the user typed - or, after start,
+  // find no mission at all.
+  useEffect(() => {
+    if (!isLoaded || formInitializedRef.current) return;
+    formInitializedRef.current = true;
+    if (!missionId) {
+      GlobalAlert.ShowError(
+        t('Create the mission before adding its details'),
+        t('No mission in progress'),
+        undefined,
+        () => navigation.navigate('CreateMissionPage')
+      );
+      return;
+    }
+    reset({ ...creatingMission.data, MissionDetails: EditMissionDetailsHelper.PrepareToEdit(creatingMission.data?.MissionDetails) } as EditCreatingMission);
+  }, [isLoaded, missionId, creatingMission.data, navigation, reset, t]);
+
+  const startMission = async (missionId: number) => {
+    try {
+      await LocationService.GetInstance().StopLocationReport();
+      await startMissionMutation(missionId).unwrap();
+      if (await checkSessionAsync()) {
+        if (UserSessionContext.CompanyId != undefined) {
+          LocationReportEnabledManager.GetInstance().RestartLocationAuthAndUpdateReportStatus();
+          GlobalToast.ShowSuccess(t('Team started'));
+          navigation.replace('MainMap');
+        }
+        else navigation.replace('FirstChoicePage');
+      }
+    } catch (error) {
+      console.error('[MissionDetailsPage] startMission failed', error);
+      GlobalAlert.ShowError(getErrorMessage(error), t('Could not start the team'));
+      navigation.replace('FirstChoicePage');
+    }
+  };
+  const canSkip = isLoaded && !!missionId && !isSubmitting;
+  const onSkip = async () => {
+    if (!missionId || isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    try {
+      await startMission(missionId);
+    } finally {
+      isSubmittingRef.current = false;
+    }
+  };
+  const onSubmit = handleSubmit(async (values) => {
+    if (!missionId || isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    try {
+      console.log(`MissionDetailsPage::onSubmit values`, values);
+      const missionDetails = BuildFormPatchValue<MissionDetailsPatchDto>(values.MissionDetails, dirtyFields.MissionDetails);
+      console.log(`MissionDetailsPage::onSubmit patch`, missionDetails);
+      if (missionDetails) {
+        const patch: MissionCreatePatchDto = { MissionDetails: missionDetails };
+        await patchCreatingMission({ missionId, patch }).unwrap();
+        reset(values);
+        StartMediaUpload(missionDetails);
+      }
+      await startMission(missionId);
+    } catch (e) {
+      console.warn(`MissionDetailsPage::onSubmit failed`, e);
+      // unwrap() rejects with the RTK error, whose body carries the server's description of what
+      // went wrong (validation message, ProblemDetails detail...) - show that, not a generic text.
+      GlobalAlert.ShowError(getErrorMessage(e, t('Unknown error')), t('Could not start the team'));
+    } finally {
+      isSubmittingRef.current = false;
+    }
+  });
+
+  return (
+    <BlueGradientBackground>
+      <KeyboardAvoidingView
+        style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
+        behavior={Platform.OS === 'ios' ? undefined : 'height'}
+        keyboardVerticalOffset={0}
+      >
+        <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
+          <View className="items-center justify-center px-12 pb-1 pt-4">
+            <Text className="text-center text-xl font-semibold text-card-foreground">{t('Team Brief')}</Text>
+            <Pressable
+              className="absolute right-3 top-3 h-9 w-9 items-center justify-center"
+              hitSlop={8}
+              onPress={() => navigation.replace('FirstChoicePage')}
+              disabled={isSubmitting}
+              accessibilityRole="button"
+              accessibilityLabel={t('Close')}
+            >
+              <X size={22} className="text-muted-foreground" />
+            </Pressable>
+          </View>
+          <ScrollView
+            contentContainerClassName="gap-4 p-4"
+            keyboardShouldPersistTaps="handled"
+          >
+            {isLoading && (
+              <View className="flex-row items-center gap-2">
+                <ActivityIndicator size="small" />
+                <Text className="text-sm text-muted-foreground">{t('Loading')}</Text>
+              </View>
+            )}
+
+            <ControlField
+              control={control}
+              name="MissionDetails.SubjectName"
+              label={t('Name')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.Age"
+              label={t('Age')}
+              editable={fieldsEditable}
+            />
+            <SelectField
+              control={control}
+              name="MissionDetails.Sex"
+              label={t('Sex')}
+              options={SEX_OPTIONS}
+              editable={fieldsEditable}
+            />
+            <SelectField
+              control={control}
+              name="MissionDetails.Race"
+              label={t('Race')}
+              options={RACE_OPTIONS}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.Description"
+              label={t('Description')}
+              editable={fieldsEditable}
+              multiline
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.LastLocation"
+              label={t('Last Location')}
+              editable={fieldsEditable}
+            />
+            <DateTimeField
+              control={control}
+              name="MissionDetails.LastSeenDate"
+              label={t('Last Date Seen')}
+              editable={fieldsEditable}
+              timePicker
+              use24Hour
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.VehicleDescription"
+              label={t('Vehicle Description')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.LicensePlate"
+              label={t('License Plate')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.Weapons"
+              label={t('Weapons')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.UniqueFeatures"
+              label={t('Unique Features')}
+              editable={fieldsEditable}
+              multiline
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.SpecialInstructions"
+              label={t('Special Instructions')}
+              editable={fieldsEditable}
+              multiline
+            />
+
+            <Text className="text-base font-semibold">{t('Raid Details')}</Text>
+            <ControlField
+              control={control}
+              name="MissionDetails.RallyPoint"
+              label={t('Rally Point & Time')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.RaidAddress"
+              label={t('Raid Address & Time')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.Notes"
+              label={t('Notes')}
+              editable={fieldsEditable}
+              multiline
+            />
+            <MediaSelector
+              control={control}
+              name="MissionDetails.Medias"
+              label={t('Suspect Photo')}
+              groupKey={MissionMediaGroupKey.SuspectPhoto}
+              singleMode
+              hideVideo
+              readOnly={!fieldsEditable}
+            />
+
+            <Text className="text-base font-semibold">{t('Team Lead')}</Text>
+            <ControlField
+              control={control}
+              name="MissionDetails.TeamLeadName"
+              label={t('Team Lead Name')}
+              editable={fieldsEditable}
+            />
+            <PhoneField
+              control={control}
+              name="MissionDetails.TeamLeadPhone"
+              label={t('Phone')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.TeamLeadEmail"
+              label={t('Email')}
+              editable={fieldsEditable}
+            />
+            <ControlField
+              control={control}
+              name="MissionDetails.TeamLeadNotes"
+              label={t('Notes')}
+              editable={fieldsEditable}
+              multiline
+            />
+
+            <View className="flex-row gap-3">
+              <Button variant="secondary" className="flex-1" onPress={() => navigation.goBack()} disabled={isSubmitting}>
+                <Text>{t('Back')}</Text>
+              </Button>
+              <Button variant="secondary" className="flex-1" onPress={onSkip} disabled={!canSkip}>
+                <Text>{t('Skip')}</Text>
+              </Button>
+              <SubmitButton
+                className="flex-1"
+                onPress={() => onSubmit()}
+                isSubmitting={isSubmitting}
+                disabled={!fieldsEditable}
+              >
+                <Text>{t('Start Team')}</Text>
+              </SubmitButton>
+            </View>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </BlueGradientBackground>
+  );
+}

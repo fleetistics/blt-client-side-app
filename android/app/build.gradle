@@ -83,10 +83,20 @@ def enableProguardInReleaseBuilds = false
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 // Secrets kept outside the repo (alongside the release keystore) so they never get committed.
-def secretsPropsFile = file("C:/keystores/pubsafe/base-app-secrets.properties")
+def secretsPropsFile = file("C:/keystores/pubsafe/blt-app-secrets.properties")
 def secretsProps = new Properties()
-if (secretsPropsFile.exists()) {
-    secretsPropsFile.withInputStream { secretsProps.load(it) }
+if (!secretsPropsFile.exists()) {
+    throw new GradleException(
+        "Secrets file not found: ${secretsPropsFile.path}\n" +
+        "Create it with at least MAPS_API_KEY=<google maps key> (and BG_GEO_LICENSE_ANDROID=<license> for release builds). " +
+        "Without it the app builds but the map stays blank.")
+}
+secretsPropsFile.withInputStream { secretsProps.load(it) }
+if (secretsProps.getProperty("MAPS_API_KEY", "").trim().isEmpty()) {
+    throw new GradleException("MAPS_API_KEY is missing or empty in ${secretsPropsFile.path}; the Google map would render blank.")
+}
+if (secretsProps.getProperty("BG_GEO_LICENSE_ANDROID", "").trim().isEmpty()) {
+    logger.warn("WARNING: BG_GEO_LICENSE_ANDROID is empty in ${secretsPropsFile.path}; the background-geolocation plugin runs unlicensed (debug only).")
 }
 
 // Single source of truth for the RN component name: app.json "name" (same value index.js registers).

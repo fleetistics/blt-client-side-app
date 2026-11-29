@@ -1,28 +1,33 @@
 import {
   Bike,
+  CalendarDays,
   Camera,
   CarFront,
   Check,
+  ChevronDown,
   ChevronLeft,
-  CircleCheck,
   ChevronRight,
-  Dog,
+  CircleCheck,
+  Clock,
+  Copy,
   Eye,
   EyeOff,
   Footprints,
-  Gauge,
+  Helicopter,
   ImagePlus,
+  Motorbike,
   Navigation,
-  Plane,
+  PawPrint,
   QrCode,
   Sailboat,
-  Shield,
+  Scooter,
+  ShieldCheck,
   Tractor,
   Trash2,
   Truck,
+  VenetianMask,
   Video,
   X,
-  Zap,
   type LucideIcon,
 } from 'lucide-react-native';
 import { cssInterop } from 'nativewind';
@@ -39,9 +44,9 @@ function iconWithClassName(icon: LucideIcon) {
   });
 }
 
-[Bike, Camera, CarFront, Check, ChevronLeft, ChevronRight, CircleCheck, Dog, Eye, EyeOff, Footprints, Gauge, ImagePlus, Navigation, Plane, QrCode, Sailboat, Shield, Tractor, Trash2, Truck, Video, X, Zap].forEach(
+[Bike, CalendarDays, Camera, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Copy, Eye, EyeOff, Footprints, Helicopter, ImagePlus, Motorbike, Navigation, PawPrint, QrCode, Sailboat, Scooter, ShieldCheck, Tractor, Trash2, Truck, VenetianMask, Video, X].forEach(
   iconWithClassName
 );
 
-export { Bike, Camera, CarFront, Check, ChevronLeft, ChevronRight, CircleCheck, Dog, Eye, EyeOff, Footprints, Gauge, ImagePlus, Navigation, Plane, QrCode, Sailboat, Shield, Tractor, Trash2, Truck, Video, X, Zap };
+export { Bike, CalendarDays, Camera, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Copy, Eye, EyeOff, Footprints, Helicopter, ImagePlus, Motorbike, Navigation, PawPrint, QrCode, Sailboat, Scooter, ShieldCheck, Tractor, Trash2, Truck, VenetianMask, Video, X };
 export type { LucideIcon };

@@ -8,10 +8,11 @@ import { EditUserProfile } from '@/pages/user/EditUserProfile';
 import { ReportIssuePage } from '@/pages/system/ReportIssuePage';
 import { CrashTestPage } from '@/pages/test/CrashTestPage';
 import { MapPage } from '@/pages/map/MapPage';
-import { JoinTeamPage } from '@/pages/team/join-team';
-import { CreateTeamPage } from '@/pages/team/create-team';
-import { TeamDetailsPage } from '@/pages/team/team-details';
-import { CreateMissionPage } from '@/pages/mission/create-mission';
+import { JoinMissionCodePage } from '@/pages/mission/join/join-mission-code';
+import { JoinMissionYourInfoPage } from '@/pages/mission/join/join-mission-your-info';
+import { CreateMissionPage } from '@/pages/mission/create/create-mission';
+import { MissionDetailsPage } from '@/pages/mission/create/mission-details';
+import { MissionSettingsPage } from '@/pages/mission/create/mission-settings';
 
 export type NavigatorPages = {
     TfTestingPage: undefined;
@@ -33,18 +34,17 @@ export type NavigatorPages = {
     //InitialSearchParty: undefined;
     UserActiveSearchPartyInfo: undefined;
     TeamPage: undefined;
-    JoinTeamPage: { joinKey?: string } | undefined;
-    CreateTeamPage: undefined;
-    TeamDetailsPage: undefined;
+    JoinMissionCodePage: { joinKey?: string } | undefined;
+    JoinMissionYourInfoPage: undefined;
     CreateMissionPage: undefined;
+    MissionSettingsPage: undefined;
+    MissionDetailsPage: undefined;
     UpdatesPage: undefined;
     SettingsPage: undefined;
 }
 
 /** Props injected by the navigator into a page registered as a screen. */
 export type ScreenProps<T extends keyof NavigatorPages> = NativeStackScreenProps<NavigatorPages, T>;
-
-export const INITIAL_PAGE: keyof NavigatorPages = 'GetStartedPage';
 
 const corePages: NavigatorItem[] = [
 
@@ -85,27 +85,32 @@ const corePages: NavigatorItem[] = [
         component: MapPage
     },
     {
-        name: 'JoinTeamPage',
-        component: JoinTeamPage
+        name: 'JoinMissionCodePage',
+        component: JoinMissionCodePage
     },
     {
-        name: 'CreateTeamPage',
-        component: CreateTeamPage
-    },
-    {
-        name: 'TeamDetailsPage',
-        component: TeamDetailsPage
+        name: 'JoinMissionYourInfoPage',
+        component: JoinMissionYourInfoPage
     },
     {
         name: 'CreateMissionPage',
         component: CreateMissionPage
+    },
+    {
+        name: 'MissionSettingsPage',
+        component: MissionSettingsPage
+    },
+    {
+        name: 'MissionDetailsPage',
+        component: MissionDetailsPage
     }
 ];
 
 
+/** Deep-link paths (blt://join/<joinKey>); the part after the scheme is matched against these. */
 export const screensLinks = {
-    JoinSearchParty: 'JoinSearchParty/:joinKey',
-    JoinTeamPage: 'JoinTeamPage/:joinKey'
+    JoinMissionCodePage: 'join/:joinKey?',
+    JoinMissionYourInfoPage: 'join-info'
 };
 
 export const appPages: NavigatorItem[] = corePages;

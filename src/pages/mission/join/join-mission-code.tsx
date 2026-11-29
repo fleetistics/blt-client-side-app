@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { RouteProp, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import { Alert, AlertDescription } from '@/app.Commons/components/controls/alert';
@@ -11,22 +10,24 @@ import { Label } from '@/app.Commons/components/controls/label';
 import { SubmitButton } from '@/app.Commons/components/form/submit-button';
 import { Text } from '@/app.Commons/components/controls/text';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
+import { useJoinMissionByKeyMutation } from '@/client-side.Commons/dataLayer/api/company/missionApi';
+import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import TeamUtils from '@/app.Commons/helpers/team-utils';
 import { QrCode } from '@/components/ui/icons';
-import type { NavigatorPages } from '@/navigator/pages-config';
+import type { ScreenProps } from '@/navigator/pages-config';
 
-type JoinTeamFormValues = {
+type JoinMissionFormValues = {
   joinKey: string;
 };
 
-export function JoinTeamPage() {
+export function JoinMissionCodePage({ navigation, route }: ScreenProps<'JoinMissionCodePage'>) {
   const { t } = useTranslation();
-  const route = useRoute<RouteProp<NavigatorPages, 'JoinTeamPage'>>();
+  const [joinMissionByKey] = useJoinMissionByKeyMutation();
   const [isPending, setIsPending] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const isSubmittingRef = useRef(false);
 
-  const form = useForm<JoinTeamFormValues>({
+  const form = useForm<JoinMissionFormValues>({
     defaultValues: { joinKey: route.params?.joinKey ?? '' },
     mode: 'onChange',
   });
@@ -39,13 +40,21 @@ export function JoinTeamPage() {
       form.setError('joinKey', { type: 'manual', message: errorMsg });
       return;
     }
+    try {
+      await joinMissionByKey({ JoinKey: parsedJoinKey }).unwrap();
+      navigation.replace('MainMap');
+    } catch (e) {
+      const errorMsg = getErrorMessage(e, t('Could not join the mission'));
+      GlobalToast.ShowError(errorMsg);
+      form.setError('joinKey', { type: 'manual', message: errorMsg });
+    }
   };
 
   // Runs once for the deep-link case (?joinKey=...); doJoinKeyCheck is intentionally excluded
   // since it closes over form/t and would otherwise re-run this on every render.
   useEffect(() => {
     if (route.params?.joinKey) {
-      doJoinKeyCheck(route.params.joinKey);
+      void doJoinKeyCheck(route.params.joinKey);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -78,7 +87,7 @@ export function JoinTeamPage() {
       >
         <Text className="text-lg font-medium">{t('Join a Team')}</Text>
         <Text className="text-sm text-muted-foreground">
-          {t('Enter the join code shared by your team, or scan their QR code.')}
+          {t('Enter the join code shared with you, or scan the QR code.')}
         </Text>
 
         <View className="gap-1.5">

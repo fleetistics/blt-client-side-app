@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import MapView, { MapMarker, MapType, Region } from 'react-native-maps';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
@@ -27,6 +27,7 @@ type MarkerPopupInfo = {
 };
 
 export function MapPage() {
+    const wasCenteredOnceRef = useRef(false);
     const { colorScheme, isDarkColorScheme } = useColorScheme();
     const latestLocation = useLatestGPSLocation();
     const { data: myUserData } = useGetMyUser();
@@ -34,7 +35,7 @@ export function MapPage() {
 
     const markerRefs = useRef<Map<number, MapMarker>>(new Map());
     const [selectedMapMarker, setSelectedMapMarker] = useState<MarkerPopupInfo | null>(null);
-    const mapItemsContext = useTeamMapItems()
+    //const mapItemsContext = useTeamMapItems()
 
     const regionChangeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [isMarkerLabelVisible, setIsMarkerLabelVisible] = useState(true);
@@ -52,7 +53,22 @@ export function MapPage() {
       const togglePrivacyMode = () => patchPrivacy({ PrivacyMode: isPrivacyModeOn ? 0 : 1 });
       // Offline-first: the mode is already in effect on this device; this only says whether the server has it.
       const privacySyncSuffix = privacySync.failed ? ' (not saved)' : privacySync.isPending ? ' (syncing)' : '';
+
+    // Center the map once on the first available location
+    useEffect(() => {
+        console.log(`[MAP] center effect: isMapReady=${isMapReady} centered=${wasCenteredOnceRef.current} hasMapRef=${!!mapRef.current} location=${JSON.stringify(latestLocation)}`);
+        if (wasCenteredOnceRef.current || !isMapReady) return;
+        if (latestLocation?.Lat == null || latestLocation?.Lng == null) return;
+        console.log(`[MAP] animateCamera to ${latestLocation.Lat},${latestLocation.Lng} zoom 15`);
+        mapRef.current?.animateCamera({
+            center: { latitude: latestLocation.Lat, longitude: latestLocation.Lng },
+            zoom: 15,
+        });
+        wasCenteredOnceRef.current = true;
+    }, [latestLocation, isMapReady]);
+
     
+      
     return (
         <View className="flex-1 bg-background">
             <Button
@@ -93,7 +109,8 @@ export function MapPage() {
                 userInterfaceStyle={isDarkColorScheme ? 'dark' : 'light'}
                 customMapStyle={isDarkColorScheme ? mapDarkModeStyle : []}
                     showsMyLocationButton={showsMyLocationButton}
-                    onMapReady={() => { setShowsMyLocationButton(false); setIsMapReady(true); }}
+                    onMapReady={() => { console.log('[MAP] onMapReady'); setShowsMyLocationButton(false); setIsMapReady(true); }}
+                    onRegionChangeComplete={(reg: Region) => console.log(`[MAP] region now lat=${reg.latitude.toFixed(5)} lng=${reg.longitude.toFixed(5)} latDelta=${reg.latitudeDelta.toFixed(5)}`)}
                     toolbarEnabled={false}
                     moveOnMarkerPress={false}
                     showsCompass={false}
@@ -163,7 +180,7 @@ export function MapPage() {
                             })}
                         />
                     )}
-                    {mapItemsContext?.MapStates?.map(loc => (
+                    {/* {mapItemsContext?.MapStates?.map(loc => (
                         <UserMapMarker
                             key={loc.MobileGpsDeviceId}
                             color={loc.Color??"blue"}
@@ -185,7 +202,7 @@ export function MapPage() {
                                 });
                             }}
                         />
-                    ))}
+                    ))} */}
                     
                 </MapView>
             {/* react-native-maps renders Marker children into an off-screen native snapshot

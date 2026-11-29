@@ -8,11 +8,10 @@ import { SubmitButton } from '@/app.Commons/components/form/submit-button';
 import { MediaSelector } from '@/app.Commons/components/image/media-selector';
 import { GetPatchValue } from '@/app.Commons/components/form/get-patch-value';
 import { useGetMyUser, usePatchUser } from '@/client-side.Commons/dataLayer/api/user/myUserApi';
-import type { UserPatch } from '@/client-side.Commons/dataLayer/model/user/userPatchDto';
 import { useRef } from 'react';
 import { BuildFormPatchValue } from '@/client-side.Commons/helpers/form-helper';
-import { EditUser, EditUserGroupKey } from '@/client-side.Commons/dataLayer/model/user/edit-user';
-import { EditorUploadedMedia } from '@/client-side.Commons/dataLayer/model/uploaded-media';
+import { EditUser, EditUserGroupKey, EditUserHelper } from '@/client-side.Commons/dataLayer/model/user/edit-user';
+import type { UserPatchDto } from '@/client-side.Commons/dataLayer/open-api';
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
 
 
@@ -38,16 +37,9 @@ export function EditUserProfile() {
 
   React.useEffect(() => {
     if (currentEntity) {
-      let userToEdit = currentEntity as EditUser;
-      userToEdit.Medias = [];
-      if ( userToEdit.AvatarImage ) {
-        userToEdit.AvatarImage.GroupKey = EditUserGroupKey.Avatar;
-        userToEdit.Medias.push(userToEdit.AvatarImage as EditorUploadedMedia);
-      }
-      if ( userToEdit.GovIDImage ) {
-        userToEdit.GovIDImage.GroupKey = EditUserGroupKey.GovID;
-        userToEdit.Medias.push(userToEdit.GovIDImage as EditorUploadedMedia);
-      }
+      // Copy: the query result is frozen by RTK, so it can't be mutated in place.
+      const userToEdit = { ...currentEntity } as EditUser;
+      EditUserHelper.PrepareMediasToEdit(userToEdit);
       reset(userToEdit);
     }
   }, [currentEntity, reset]);
@@ -57,9 +49,9 @@ export function EditUserProfile() {
     isSubmittingRef.current = true;
     try {
       console.log(`EditUserProfile::onSubmit values, dirtyFields`, values, dirtyFields);
-      const patch = BuildFormPatchValue<UserPatch>(values, dirtyFields);
+      const patch = BuildFormPatchValue<UserPatchDto>(values, dirtyFields);
       console.log(`EditUserProfile::onSubmit patch`, patch);
-      if (patch) {
+      if (patch && currentEntity.Id !== undefined) {
         await patchUser({ userId: currentEntity.Id, patch }).unwrap();
         console.log(`EditUserProfile::onSubmit success`);
         reset(values);
@@ -86,13 +78,24 @@ export function EditUserProfile() {
         <MediaSelector
           control={control}
           name="Medias"
-          label={t('Avatar')}
+          label={t('Profile Photo')}
           singleMode
           hideVideo
           readOnly={!fieldsEditable}
+           groupKey={EditUserGroupKey.Avatar}
+        />
+                <MediaSelector
+          control={control}
+          name="Medias"
+          label={t('Government ID')}
+          singleMode
+          hideVideo
+          readOnly={!fieldsEditable}
+           groupKey={EditUserGroupKey.GovID}
         />
         <ControlField control={control} name="DisplayName" label={t('Display Name')} editable={fieldsEditable} />
-        <ControlField control={control} name="FullName" label={t('Full Name')} editable={fieldsEditable} />
+        <ControlField control={control} name="FirstName" label={t('First Name')} editable={fieldsEditable} />
+        <ControlField control={control} name="LastName" label={t('Last Name')} editable={fieldsEditable} />
         <ControlField control={control} name="Phone" label={t('Phone')} editable={fieldsEditable} />
         <ControlField control={control} name="Email" label={t('Email')} editable={fieldsEditable} />
         <SubmitButton onPress={() => onSubmit()} isSubmitting={isSubmitting} disabled={isLoading}>
