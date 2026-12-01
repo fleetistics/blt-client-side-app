@@ -17,18 +17,18 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="splashGradient" translatesAutoresizingMaskIntoConstraints="NO" id="bg1-Gr-001"/>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="splashHero" translatesAutoresizingMaskIntoConstraints="NO" id="hr1-Im-002"/>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="BLUE LOCATE&#10;TACTICAL™" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="ti1-Lb-003">
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="249" verticalHuggingPriority="249" horizontalCompressionResistancePriority="249" verticalCompressionResistancePriority="249" image="splashHero" translatesAutoresizingMaskIntoConstraints="NO" id="hr1-Im-002"/>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="BLUE LOCATE&#10;TACTICAL™" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" verticalCompressionResistancePriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="ti1-Lb-003">
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="34"/>
                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="LOCATION AWARENESS. OFFICER SAFETY." textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" minimumFontSize="8" translatesAutoresizingMaskIntoConstraints="NO" id="tg1-Lb-004">
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="LOCATION AWARENESS. OFFICER SAFETY." textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" minimumFontSize="8" verticalCompressionResistancePriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="tg1-Lb-004">
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="12"/>
                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <nil key="highlightedColor"/>
                             </label>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Powered by PubSafe, Inc." textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pw1-Lb-005">
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Powered by PubSafe, Inc." textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" verticalCompressionResistancePriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="pw1-Lb-005">
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="12"/>
                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <nil key="highlightedColor"/>
@@ -40,18 +40,19 @@
                             <constraint firstItem="bg1-Gr-001" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="c-bg-b"/>
                             <constraint firstItem="bg1-Gr-001" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="c-bg-l"/>
                             <constraint firstItem="bg1-Gr-001" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="c-bg-r"/>
-                            <constraint firstItem="pw1-Lb-005" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c-pw-x"/>
-                            <constraint firstItem="Bcu-3y-fUS" firstAttribute="bottom" secondItem="pw1-Lb-005" secondAttribute="bottom" constant="16" id="c-pw-b"/>
+                            <constraint firstItem="hr1-Im-002" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" constant="56" id="c-hr-t"/>
+                            <constraint firstItem="hr1-Im-002" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" constant="24" id="c-hr-l"/>
+                            <constraint firstItem="Ze5-6b-2t3" firstAttribute="trailing" secondItem="hr1-Im-002" secondAttribute="trailing" constant="24" id="c-hr-r"/>
+                            <constraint firstItem="ti1-Lb-003" firstAttribute="top" secondItem="hr1-Im-002" secondAttribute="bottom" constant="104" id="c-hr-b"/>
+                            <constraint firstItem="ti1-Lb-003" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c-ti-x"/>
+                            <constraint firstItem="ti1-Lb-003" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="leading" constant="24" id="c-ti-l"/>
+                            <constraint firstItem="tg1-Lb-004" firstAttribute="top" secondItem="ti1-Lb-003" secondAttribute="bottom" constant="16" id="c-ti-b"/>
                             <constraint firstItem="tg1-Lb-004" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c-tg-x"/>
                             <constraint firstItem="tg1-Lb-004" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="leading" constant="24" id="c-tg-l"/>
                             <constraint firstItem="Ze5-6b-2t3" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="tg1-Lb-004" secondAttribute="trailing" constant="24" id="c-tg-r"/>
-                            <constraint firstItem="pw1-Lb-005" firstAttribute="top" secondItem="tg1-Lb-004" secondAttribute="bottom" constant="32" id="c-tg-b"/>
-                            <constraint firstItem="ti1-Lb-003" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c-ti-x"/>
-                            <constraint firstItem="tg1-Lb-004" firstAttribute="top" secondItem="ti1-Lb-003" secondAttribute="bottom" constant="16" id="c-ti-b"/>
-                            <constraint firstItem="hr1-Im-002" firstAttribute="top" secondItem="Bcu-3y-fUS" secondAttribute="top" constant="24" id="c-hr-t"/>
-                            <constraint firstItem="ti1-Lb-003" firstAttribute="top" secondItem="hr1-Im-002" secondAttribute="bottom" constant="104" id="c-hr-b"/>
-                            <constraint firstItem="hr1-Im-002" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" constant="24" id="c-hr-l"/>
-                            <constraint firstItem="Ze5-6b-2t3" firstAttribute="trailing" secondItem="hr1-Im-002" secondAttribute="trailing" constant="24" id="c-hr-r"/>
+                            <constraint firstItem="Ze5-6b-2t3" firstAttribute="bottom" secondItem="tg1-Lb-004" secondAttribute="bottom" constant="72" id="c-tg-bt"/>
+                            <constraint firstItem="pw1-Lb-005" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="c-pw-x"/>
+                            <constraint firstItem="Ze5-6b-2t3" firstAttribute="bottom" secondItem="pw1-Lb-005" secondAttribute="bottom" constant="40" id="c-pw-b"/>
                         </constraints>
                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
                     </view>
