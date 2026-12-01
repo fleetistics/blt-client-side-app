@@ -134,7 +134,7 @@ export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage
         </Pressable>
       </View>
       <ScrollView
-        contentContainerClassName="gap-4 p-4"
+        contentContainerClassName="gap-2.5 p-4"
         keyboardShouldPersistTaps="handled"
       >
         {isLoading && (
@@ -148,6 +148,7 @@ export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage
           control={control}
           name="Mission.Name"
           label={t('Team Name')}
+          labelClassName="native:text-sm font-bold"
           editable={fieldsEditable}
           rules={{ validate: (v) => !!String(v ?? '').trim() || t('Team name is required') }}
         />
@@ -155,12 +156,14 @@ export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage
           control={control}
           name="MissionDetails.IncidentName"
           label={t('Incident Name')}
+          labelClassName="native:text-sm font-bold"
           editable={fieldsEditable}
         />
         <ControlField
           control={control}
           name="CreatorUser.FirstName"
           label={t('First Name')}
+          labelClassName="native:text-sm font-bold"
           editable={fieldsEditable}
           rules={{ validate: (v) => !!String(v ?? '').trim() || t('First name is required') }}
         />
@@ -168,12 +171,14 @@ export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage
           control={control}
           name="CreatorUser.LastName"
           label={t('Last Name')}
+          labelClassName="native:text-sm font-bold"
           editable={fieldsEditable}
         />
         <PhoneField
           control={control}
           name="CreatorUser.Phone"
           label={t('Phone Number')}
+          labelClassName="native:text-sm font-bold"
           editable={fieldsEditable}
         />
         {/* Shown to match the design, but its value is not part of the create request. */}
@@ -181,12 +186,14 @@ export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage
           control={control}
           name="CreatorUser.Medias"
           label={t('Profile Photo')}
+          labelClassName="native:text-sm font-bold"
           groupKey={EditUserGroupKey.Avatar}
           singleMode
+          variant="avatar"
           hideVideo
           readOnly={!fieldsEditable}
         />
-        <MapIconPicker control={control} name="CreatorUser.IconKeyOnMap" label={t('Map Icon')} editable={fieldsEditable} />
+        <MapIconPicker control={control} name="CreatorUser.IconKeyOnMap" label={t('Map Icon')} labelClassName="native:text-sm font-bold" editable={fieldsEditable} />
 
         <View className="flex-row gap-3">
           <Button variant="secondary" className="flex-1" onPress={() => navigation.replace('FirstChoicePage')} disabled={isSubmitting}>

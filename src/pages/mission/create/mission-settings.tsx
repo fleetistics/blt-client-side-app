@@ -98,7 +98,7 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
       behavior={Platform.OS === 'ios' ? undefined : 'height'}
       keyboardVerticalOffset={0}
     >
-      <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
+      <View className="flex-1 overflow-hidden rounded-[20px] bg-card shadow-lg">
       <View className="items-center justify-center px-12 pb-1 pt-4">
         <Text className="text-center text-xl font-semibold text-card-foreground">{t('Team Settings')}</Text>
         <Pressable
@@ -124,7 +124,7 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
         )}
 
         <View className="gap-1.5">
-          <Text className="text-sm font-medium">{t('Your Team Code')}</Text>
+          <Text className="text-sm font-bold">{t('Your Team Code')}</Text>
           <View className="flex-row items-center gap-2">
             <View className="native:h-12 h-12 flex-1 items-center justify-center rounded-md border border-input bg-muted">
               <Text className="text-lg font-bold tracking-widest">{joinKey ?? ''}</Text>
@@ -141,20 +141,20 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
           <Text className="text-xs text-muted-foreground">{t('Share this code with your pursuit team')}</Text>
         </View>
 
-        <View className="items-center gap-2 rounded-lg border border-input p-4">
-          <Text className="text-sm font-medium">{t('Scan to Join')}</Text>
+        <View className="my-4 items-center gap-2 rounded-lg border border-input p-4">
+          <Text className="text-sm font-bold">{t('Scan to Join')}</Text>
           {joinQrCode ? (
             <Image source={{ uri: joinQrCode }} style={{ width: 160, height: 160 }} resizeMode="contain" />
           ) : (
             <View style={{ width: 160, height: 160 }} />
           )}
-          {joinKey ? <Text className="text-xs text-muted-foreground">{t('Code: {{code}}', { code: joinKey })}</Text> : null}
         </View>
 
         <ValueSelectField
           control={control}
           name="Mission.ExpirationPeriodHours"
           label={t('Team Expiration')}
+          labelClassName="native:text-sm font-bold"
           options={EXPIRATION_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
           defaultValue={DEFAULT_EXPIRATION_HOURS}
           editable={fieldsEditable}
@@ -175,7 +175,8 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
           )}
         />
 
-        <View className="flex-row gap-3">
+      </ScrollView>
+        <View className="flex-row gap-3 px-4 pb-4 pt-2">
           <Button variant="secondary" className="flex-1" onPress={() => navigation.goBack()} disabled={isSubmitting}>
             <Text>{t('Back')}</Text>
           </Button>
@@ -188,7 +189,6 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
             <Text>{t('Next')}</Text>
           </SubmitButton>
         </View>
-      </ScrollView>
       </View>
     </KeyboardAvoidingView>
     </BlueGradientBackground>

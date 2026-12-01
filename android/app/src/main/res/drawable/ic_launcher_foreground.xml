@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- radar disc -->
+    <path android:fillColor="#730B2F80"
+        android:pathData="M54,54m-31,0a31,31 0,1 1,62 0a31,31 0,1 1,-62 0" />
+    <!-- sweep -->
+    <path android:fillColor="#4DFFFFFF"
+        android:pathData="M54,54L54,23A31,31 0,0 1,82 41Z" />
+    <!-- rings -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3"
+        android:pathData="M54,54m-31,0a31,31 0,1 1,62 0a31,31 0,1 1,-62 0" />
+    <path android:strokeColor="#80FFFFFF" android:strokeWidth="2"
+        android:pathData="M54,54m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" />
+    <path android:strokeColor="#80FFFFFF" android:strokeWidth="2"
+        android:pathData="M54,54m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+    <!-- sweep line and centre -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M54,54L54,23" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,54m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+    <!-- target blip -->
+    <path android:fillColor="#FFB020"
+        android:pathData="M70,62m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path android:strokeColor="#80FFB020" android:strokeWidth="2"
+        android:pathData="M70,62m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
+</vector>

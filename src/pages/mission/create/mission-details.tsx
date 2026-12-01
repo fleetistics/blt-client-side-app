@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
-import { X } from '@/components/ui/icons';
+import { CarFront, FileText, Flag, Hash, House, Mail, MapPin, ShieldCheck, Star, TriangleAlert, User, X } from '@/components/ui/icons';
+import { CollapsibleSection } from '@/components/ui/collapsible-section';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/app.Commons/components/controls/button';
@@ -30,6 +31,7 @@ import { LocationReportEnabledManager } from '@/client-side.Impl/services/locati
 import { LocationService } from '@/app.Commons/services/location/location-service';
 import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
 
+const LABEL = 'native:text-sm font-bold';
 const SEX_OPTIONS = ['Male', 'Female', 'Other', 'Unknown'] as const;
 const RACE_OPTIONS = ['White', 'Black', 'Hispanic', 'Asian', 'Other', 'Unknown'] as const;
 
@@ -147,7 +149,7 @@ export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPa
         behavior={Platform.OS === 'ios' ? undefined : 'height'}
         keyboardVerticalOffset={0}
       >
-        <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
+        <View className="flex-1 overflow-hidden rounded-[20px] bg-card shadow-lg">
           <View className="items-center justify-center px-12 pb-1 pt-4">
             <Text className="text-center text-xl font-semibold text-card-foreground">{t('Team Brief')}</Text>
             <Pressable
@@ -162,7 +164,8 @@ export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPa
             </Pressable>
           </View>
           <ScrollView
-            contentContainerClassName="gap-4 p-4"
+            contentContainerClassName="gap-2 p-4"
+            contentContainerStyle={{ flexGrow: 1 }}
             keyboardShouldPersistTaps="handled"
           >
             {isLoading && (
@@ -172,144 +175,74 @@ export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPa
               </View>
             )}
 
-            <ControlField
-              control={control}
-              name="MissionDetails.SubjectName"
-              label={t('Name')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.Age"
-              label={t('Age')}
-              editable={fieldsEditable}
-            />
-            <SelectField
-              control={control}
-              name="MissionDetails.Sex"
-              label={t('Sex')}
-              options={SEX_OPTIONS}
-              editable={fieldsEditable}
-            />
-            <SelectField
-              control={control}
-              name="MissionDetails.Race"
-              label={t('Race')}
-              options={RACE_OPTIONS}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.Description"
-              label={t('Description')}
-              editable={fieldsEditable}
-              multiline
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.LastLocation"
-              label={t('Last Location')}
-              editable={fieldsEditable}
-            />
-            <DateTimeField
-              control={control}
-              name="MissionDetails.LastSeenDate"
-              label={t('Last Date Seen')}
-              editable={fieldsEditable}
-              timePicker
-              use24Hour
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.VehicleDescription"
-              label={t('Vehicle Description')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.LicensePlate"
-              label={t('License Plate')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.Weapons"
-              label={t('Weapons')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.UniqueFeatures"
-              label={t('Unique Features')}
-              editable={fieldsEditable}
-              multiline
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.SpecialInstructions"
-              label={t('Special Instructions')}
-              editable={fieldsEditable}
-              multiline
-            />
+            <CollapsibleSection icon={User} title={t('Subject')} /* subtitle={t('{{count}} fields', { count: N })} */ defaultOpen>
+              <View className="flex-row gap-2.5">
+                <View className="flex-[1.6]">
+                  <ControlField control={control} name="MissionDetails.SubjectName" label={t('Name')} labelClassName={LABEL} editable={fieldsEditable} />
+                </View>
+                <View className="flex-1">
+                  <ControlField control={control} name="MissionDetails.Age" label={t('Age')} labelClassName={LABEL} editable={fieldsEditable} />
+                </View>
+              </View>
+              <View className="flex-row gap-2.5">
+                <View className="flex-1">
+                  <SelectField control={control} name="MissionDetails.Sex" label={t('Sex')} labelClassName={LABEL} options={SEX_OPTIONS} editable={fieldsEditable} />
+                </View>
+                <View className="flex-1">
+                  <SelectField control={control} name="MissionDetails.Race" label={t('Race')} labelClassName={LABEL} options={RACE_OPTIONS} editable={fieldsEditable} />
+                </View>
+              </View>
+              <ControlField control={control} name="MissionDetails.Description" label={t('Description')} labelClassName={LABEL} icon={FileText} editable={fieldsEditable} multiline />
+            </CollapsibleSection>
 
-            <Text className="text-base font-semibold">{t('Raid Details')}</Text>
-            <ControlField
-              control={control}
-              name="MissionDetails.RallyPoint"
-              label={t('Rally Point & Time')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.RaidAddress"
-              label={t('Raid Address & Time')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.Notes"
-              label={t('Notes')}
-              editable={fieldsEditable}
-              multiline
-            />
-            <MediaSelector
-              control={control}
-              name="MissionDetails.Medias"
-              label={t('Suspect Photo')}
-              groupKey={MissionMediaGroupKey.SuspectPhoto}
-              singleMode
-              hideVideo
-              readOnly={!fieldsEditable}
-            />
+            <CollapsibleSection icon={MapPin} title={t('Last seen')} /* subtitle={t('{{count}} fields', { count: N })} */>
+              <ControlField control={control} name="MissionDetails.LastLocation" label={t('Last Location')} labelClassName={LABEL} editable={fieldsEditable} />
+              <DateTimeField
+                control={control}
+                name="MissionDetails.LastSeenDate"
+                label={t('Last Date Seen')}
+                labelClassName={LABEL}
+                editable={fieldsEditable}
+                timePicker
+                use24Hour
+              />
+            </CollapsibleSection>
 
-            <Text className="text-base font-semibold">{t('Team Lead')}</Text>
-            <ControlField
-              control={control}
-              name="MissionDetails.TeamLeadName"
-              label={t('Team Lead Name')}
-              editable={fieldsEditable}
-            />
-            <PhoneField
-              control={control}
-              name="MissionDetails.TeamLeadPhone"
-              label={t('Phone')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.TeamLeadEmail"
-              label={t('Email')}
-              editable={fieldsEditable}
-            />
-            <ControlField
-              control={control}
-              name="MissionDetails.TeamLeadNotes"
-              label={t('Notes')}
-              editable={fieldsEditable}
-              multiline
-            />
+            <CollapsibleSection icon={CarFront} title={t('Vehicle')} /* subtitle={t('{{count}} fields', { count: N })} */>
+              <ControlField control={control} name="MissionDetails.VehicleDescription" label={t('Vehicle Description')} labelClassName={LABEL} icon={CarFront} editable={fieldsEditable} />
+              <ControlField control={control} name="MissionDetails.LicensePlate" label={t('License Plate')} labelClassName={LABEL} icon={Hash} editable={fieldsEditable} />
+            </CollapsibleSection>
 
-            <View className="flex-row gap-3">
+            <CollapsibleSection icon={TriangleAlert} title={t('Threat and notes')} /* subtitle={t('{{count}} fields', { count: N })} */>
+              <ControlField control={control} name="MissionDetails.Weapons" label={t('Weapons')} labelClassName={LABEL} editable={fieldsEditable} />
+              <ControlField control={control} name="MissionDetails.UniqueFeatures" label={t('Unique Features')} labelClassName={LABEL} editable={fieldsEditable} multiline />
+              <ControlField control={control} name="MissionDetails.SpecialInstructions" label={t('Special Instructions')} labelClassName={LABEL} editable={fieldsEditable} multiline />
+            </CollapsibleSection>
+
+            <CollapsibleSection icon={Flag} title={t('Raid Details')} /* subtitle={t('{{count}} fields', { count: N })} */>
+              <ControlField control={control} name="MissionDetails.RallyPoint" label={t('Rally Point & Time')} labelClassName={LABEL} editable={fieldsEditable} />
+              <ControlField control={control} name="MissionDetails.RaidAddress" label={t('Raid Address & Time')} labelClassName={LABEL} editable={fieldsEditable} />
+              <ControlField control={control} name="MissionDetails.Notes" label={t('Notes')} labelClassName={LABEL} editable={fieldsEditable} multiline />
+              <MediaSelector
+                control={control}
+                name="MissionDetails.Medias"
+                label={t('Suspect Photo')}
+                labelClassName={LABEL}
+                groupKey={MissionMediaGroupKey.SuspectPhoto}
+                singleMode
+                variant="avatar"
+                hideVideo
+                readOnly={!fieldsEditable}
+              />
+            </CollapsibleSection>
+
+            <CollapsibleSection icon={ShieldCheck} title={t('Team Lead')} /* subtitle={t('{{count}} fields', { count: N })} */>
+              <ControlField control={control} name="MissionDetails.TeamLeadName" label={t('Team Lead Name')} labelClassName={LABEL} icon={User} editable={fieldsEditable} />
+              <PhoneField control={control} name="MissionDetails.TeamLeadPhone" label={t('Phone')} labelClassName={LABEL} editable={fieldsEditable} />
+              <ControlField control={control} name="MissionDetails.TeamLeadEmail" label={t('Email')} labelClassName={LABEL} icon={Mail} editable={fieldsEditable} />
+              <ControlField control={control} name="MissionDetails.TeamLeadNotes" label={t('Notes')} labelClassName={LABEL} editable={fieldsEditable} multiline />
+            </CollapsibleSection>
+            <View className="mt-auto flex-row gap-3 pt-2">
               <Button variant="secondary" className="flex-1" onPress={() => navigation.goBack()} disabled={isSubmitting}>
                 <Text>{t('Back')}</Text>
               </Button>

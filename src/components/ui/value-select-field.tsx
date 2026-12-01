@@ -13,6 +13,7 @@ type ValueSelectFieldProps<TFieldValues extends FieldValues> = {
   /** Holds the selected option's numeric value. */
   name: FieldPath<TFieldValues>;
   label: string;
+  labelClassName?: string;
   options: readonly SelectOption[];
   /** Shown as selected while the field holds no value. */
   defaultValue?: number;
@@ -24,6 +25,7 @@ export function ValueSelectField<TFieldValues extends FieldValues>({
   control,
   name,
   label,
+  labelClassName,
   options,
   defaultValue,
   editable = true,
@@ -32,7 +34,7 @@ export function ValueSelectField<TFieldValues extends FieldValues>({
 
   return (
     <View className="gap-1.5">
-      <Label nativeID={name}>{label}</Label>
+      <Label nativeID={name} className={labelClassName}>{label}</Label>
       <Controller
         control={control}
         name={name}
