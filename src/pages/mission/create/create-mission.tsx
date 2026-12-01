@@ -1,4 +1,4 @@
-import { CreatingMissionDto, MissionCreatePatchDto, MissionDetailsPatchDto, MissionPatchDto, UserPatchDto } from "@/client-side.Commons/dataLayer/open-api";
+import { FullMissionDto, MissionCreatePatchDto, MissionDetailsPatchDto, MissionPatchDto, UserPatchDto } from "@/client-side.Commons/dataLayer/open-api";
 import { ScreenProps } from "@/navigator/pages-config";
 import { useEffect, useRef } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -24,7 +24,7 @@ import { StartMediaUpload } from "@/app.Commons/services/media-uploader/mediaUpl
 import { GlobalToast } from "@/client-side.Commons/lib/global-toast";
 import { EditMissionDetails } from "@/client-side.Commons/dataLayer/model/mission/edit-mission-details";
 
-export type EditCreatingMission = Omit<CreatingMissionDto, 'MissionDetails'> & {
+export type EditCreatingMission = Omit<FullMissionDto, 'MissionDetails'> & {
     CreatorUser?: EditUser;
     MissionDetails?: EditMissionDetails;
 }

@@ -17,11 +17,11 @@ import { PhoneField } from '@/app.Commons/components/form/phone-field';
 import { useGetCreatingMissionQuery, usePatchCreatingMissionMutation, useStartMissionMutation } from '@/client-side.Commons/dataLayer/api/company/missionApi';
 import { EditMissionDetailsHelper } from '@/client-side.Commons/dataLayer/model/mission/edit-mission-details';
 import { MissionMediaGroupKey } from '@/client-side.Commons/dataLayer/model/mission/mission-const';
+
 import type { MissionCreatePatchDto, MissionDetailsPatchDto } from '@/client-side.Commons/dataLayer/open-api';
 import type { EditCreatingMission } from '@/pages/mission/create/create-mission';
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
-import { notifyAuthLost } from '@/client-side.Commons/dataLayer/core/apiSlice';
-import { checkSessionAsync, createStandaloneRefreshApi, refreshAccessToken } from '@/client-side.Commons/userSession/userSessionApi';
+import { checkSessionAsync } from '@/client-side.Commons/userSession/userSessionApi';
 import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { BuildFormPatchValue } from '@/client-side.Commons/helpers/form-helper';
 import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
@@ -30,6 +30,7 @@ import type { ScreenProps } from '@/navigator/pages-config';
 import { LocationReportEnabledManager } from '@/client-side.Impl/services/location-report-enabler';
 import { LocationService } from '@/app.Commons/services/location/location-service';
 import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
+import { MissionContextService } from '@/client-side.Commons/services/missions/missionContextService';
 
 const LABEL = 'native:text-sm font-bold';
 const SEX_OPTIONS = ['Male', 'Female', 'Other', 'Unknown'] as const;
@@ -98,6 +99,7 @@ export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPa
         if (UserSessionContext.CompanyId != undefined) {
           LocationReportEnabledManager.GetInstance().RestartLocationAuthAndUpdateReportStatus();
           GlobalToast.ShowSuccess(t('Team started'));
+          MissionContextService.Start();
           navigation.replace('MainMap');
         }
         else navigation.replace('FirstChoicePage');

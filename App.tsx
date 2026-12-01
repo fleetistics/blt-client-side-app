@@ -24,7 +24,7 @@ import { initI18n } from '@/client-side.Commons/i18n/i18n';
 import { useTranslationUpdater } from '@/client-side.Commons/i18n/translationUpdater';
 import { reactNativeI18nPlatform } from '@/app.Commons/i18n/platform';
 import { LocationInitializer } from '@/app.Commons/services/location/location-initializer';
-import { User } from 'lucide-react-native';
+import { CheckActiveMission } from '@/client-side.Commons/bootstrap/check-active-mission';
 import { UserSettingsProvider } from '@/client-side.Commons/bootstrap/user-settings-provider';
 import { setE2EMode, isE2EMode } from '@/app.Commons/testSupport/e2e-mode';
 import { E2EMockLocation } from '@/app.Commons/testSupport/e2e-mock-location';
@@ -92,7 +92,9 @@ function App({ e2eMockMap }: AppProps) {
           <UserSessionProvider mockSession={isE2EMode() ? { UserId: -1, SessionId: -1, PlatformId: 1 } : undefined}>
             <UserSettingsProvider skipBlocking={isE2EMode()}>
               <LocationInitializer>
-                <MainRouter />
+                <CheckActiveMission>
+                  <MainRouter />
+                </CheckActiveMission>
               </LocationInitializer>
             </UserSettingsProvider>
           </UserSessionProvider>

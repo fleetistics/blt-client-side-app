@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/app.Commons/components/controls/button';
@@ -16,6 +16,7 @@ import type { MissionCreatePatchDto } from '@/client-side.Commons/dataLayer/open
 import type { EditCreatingMission } from '@/pages/mission/create/create-mission';
 import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
+import { copyToClipboard } from '@/pages/map/copy-to-clipboard';
 import type { ScreenProps } from '@/navigator/pages-config';
 
 /** ExpirationPeriodHours value meaning the team never expires. */
@@ -87,8 +88,7 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
 
   const copyCode = () => {
     if (!joinKey) return;
-    // No clipboard module in the app yet: the system share sheet offers "Copy" and the messengers.
-    Share.share({ message: joinKey }).catch((e) => console.warn(`MissionSettingsPage::copyCode failed`, e));
+    copyToClipboard(joinKey, 'Code');
   };
 
   return (

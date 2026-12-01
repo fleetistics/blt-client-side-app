@@ -23,6 +23,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest'),
 );
 
+jest.mock('@react-native-clipboard/clipboard', () => require('@react-native-clipboard/clipboard/jest/clipboard-mock'));
 jest.mock('react-native-permissions', () => require('react-native-permissions/mock'));
 
 // Keychain has no bundled mock: an empty, always-succeeding store (nothing saved, no biometrics).

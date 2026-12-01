@@ -12,6 +12,12 @@ export function GlobalNavigate(name: keyof NavigatorPages, params?: any) {
     }
 
 }
+/** Replaces the whole navigation stack with a single screen (no back to the previous screens). */
+export function GlobalNavigateReset(name: keyof NavigatorPages, params?: any) {
+    if (navigationRef.isReady()) {
+        navigationRef.reset({ index: 0, routes: [{ name, params }] } as any);
+    }
+}
 export function GetCurrentRoute() {
     if (navigationRef.isReady()) {
         return navigationRef.getCurrentRoute();

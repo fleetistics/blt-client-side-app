@@ -8,10 +8,15 @@ import { EditUserProfile } from '@/pages/user/EditUserProfile';
 import { ReportIssuePage } from '@/pages/system/ReportIssuePage';
 import { CrashTestPage } from '@/pages/test/CrashTestPage';
 import { MapPage } from '@/pages/map/MapPage';
+import { HomePage } from '@/pages/map/HomePage';
+import { TeamPage } from '@/pages/map/TeamPage';
+import { UpdatesPage } from '@/pages/map/UpdatesPage';
+import { SettingsPage } from '@/pages/map/SettingsPage';
 import { JoinMissionCodePage } from '@/pages/mission/join/join-mission-code';
 import { JoinMissionYourInfoPage } from '@/pages/mission/join/join-mission-your-info';
 import { CreateMissionPage } from '@/pages/mission/create/create-mission';
 import { MissionDetailsPage } from '@/pages/mission/create/mission-details';
+import { EditMissionDetailsPage } from '@/pages/mission/edit/edit-mission-details';
 import { MissionSettingsPage } from '@/pages/mission/create/mission-settings';
 
 export type NavigatorPages = {
@@ -33,12 +38,14 @@ export type NavigatorPages = {
     CreateSearchParty_Details: undefined;
     //InitialSearchParty: undefined;
     UserActiveSearchPartyInfo: undefined;
+    HomePage: undefined;
     TeamPage: undefined;
     JoinMissionCodePage: { joinKey?: string } | undefined;
     JoinMissionYourInfoPage: undefined;
     CreateMissionPage: undefined;
     MissionSettingsPage: undefined;
     MissionDetailsPage: undefined;
+    EditMissionDetailsPage: undefined;
     UpdatesPage: undefined;
     SettingsPage: undefined;
 }
@@ -84,6 +91,10 @@ const corePages: NavigatorItem[] = [
         name: 'MainMap',
         component: MapPage
     },
+    { name: 'HomePage', component: HomePage },
+    { name: 'TeamPage', component: TeamPage },
+    { name: 'UpdatesPage', component: UpdatesPage },
+    { name: 'SettingsPage', component: SettingsPage },
     {
         name: 'JoinMissionCodePage',
         component: JoinMissionCodePage
@@ -103,6 +114,10 @@ const corePages: NavigatorItem[] = [
     {
         name: 'MissionDetailsPage',
         component: MissionDetailsPage
+    },
+    {
+        name: 'EditMissionDetailsPage',
+        component: EditMissionDetailsPage
     }
 ];
 

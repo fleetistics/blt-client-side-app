@@ -9,6 +9,9 @@ import { useColorScheme } from '@/uiColorScheme/useColorScheme';
 import { NAV_THEME } from '@/uiColorScheme/constants';
 import Toast from 'react-native-toast-message';
 
+import { MissionContextService } from '@/client-side.Commons/services/missions/missionContextService';
+import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
+import { GlobalNavigateReset } from '@/client-side.Impl/utils/global-navigate-app';
 import { toastConfig } from '@/uiColorScheme/toast-config';
 
 const linking: LinkingOptions<NavigatorPages> = {
@@ -26,6 +29,14 @@ export function MainRouter() {
     const initialRouteName = React.useRef<keyof NavigatorPages>(
         UserSessionContext.CompanyId != undefined ? 'MainMap' : 'GetStartedPage'
     ).current;
+
+    React.useEffect(() => {
+        MissionContextService.SetOnMissionGone(() => {
+            GlobalToast.ShowWarning('This mission is no longer available');
+            GlobalNavigateReset('FirstChoicePage');
+        });
+        return () => MissionContextService.SetOnMissionGone(null);
+    }, []);
 
     return (<>
         <NavigationContainer
