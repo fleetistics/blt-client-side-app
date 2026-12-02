@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
 import { CarFront, FileText, Flag, Hash, House, Mail, MapPin, ShieldCheck, Star, TriangleAlert, User, X } from '@/components/ui/icons';
@@ -35,6 +36,7 @@ const RACE_OPTIONS = ['White', 'Black', 'Hispanic', 'Asian', 'Other', 'Unknown']
 /** Edit the active mission's brief. Only the mission creator may use it. */
 export function EditMissionDetailsPage({ navigation }: ScreenProps<'EditMissionDetailsPage'>) {
   const { t } = useTranslation();
+  const keyboardPadding = useKeyboardScrollPadding();
   const insets = useSafeAreaInsets();
   const activeMission = useGetActiveMissionQuery();
   const [patchActiveMission] = usePatchActiveMissionMutation();
@@ -106,7 +108,7 @@ export function EditMissionDetailsPage({ navigation }: ScreenProps<'EditMissionD
     <BlueGradientBackground>
       <KeyboardAvoidingView
         style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
-        behavior={Platform.OS === 'ios' ? undefined : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0}
       >
         <View className="flex-1 overflow-hidden rounded-[20px] bg-card shadow-lg">
@@ -123,7 +125,7 @@ export function EditMissionDetailsPage({ navigation }: ScreenProps<'EditMissionD
               <X size={22} className="text-muted-foreground" />
             </Pressable>
           </View>
-          <ScrollView contentContainerClassName="gap-2 p-4" contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerClassName="gap-2 p-4" contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }} keyboardShouldPersistTaps="handled">
             {isLoading && (
               <View className="flex-row items-center gap-2">
                 <ActivityIndicator size="small" />

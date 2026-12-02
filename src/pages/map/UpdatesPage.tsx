@@ -4,7 +4,7 @@ import { Text } from '@/app.Commons/components/controls/text';
 import { Input } from '@/app.Commons/components/controls/input';
 import { CircleCheck, Clock, MessageCircle, MessageSquare, X } from '@/components/ui/icons';
 import { useMissionMembers, useMissionMessages } from '@/client-side.Commons/services/missions/missionContextService';
-import { useSendMessage, useSetMessageReadStatus } from '@/client-side.Commons/dataLayer/api/other/messageApi';
+import { useSendMessage, useSetMessageReadStatus } from '@/client-side.Commons/dataLayer/api/other/missionMessageApi';
 import { useGetMyUser } from '@/client-side.Commons/dataLayer/api/user/myUserApi';
 import type { UserMessageWithReadStatusDto } from '@/client-side.Commons/dataLayer/open-api/models/UserMessageWithReadStatusDto';
 import { MapHeader } from './MapHeader';
@@ -44,7 +44,7 @@ export function UpdatesPage() {
     for (const m of members) {
         const u = m.User;
         if (u.Id == null) continue;
-        const name = [u.FirstName, u.LastName].filter(Boolean).join(' ') || u.DisplayName || u.UserName;
+        const name = u.DisplayName || [u.FirstName, u.LastName].filter(Boolean).join(' ') || u.UserName;
         if (name) senderNames.set(u.Id, name);
     }
     const nameOf = (id?: number) => (id != null ? senderNames.get(id) : undefined) ?? (id != null ? `User ${id}` : 'Unknown');

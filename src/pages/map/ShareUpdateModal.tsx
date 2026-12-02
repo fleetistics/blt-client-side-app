@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/app.Commons/components/controls/text';
 import { Input } from '@/app.Commons/components/controls/input';
-import { useSendMessage } from '@/client-side.Commons/dataLayer/api/other/messageApi';
+import { useSendMessage } from '@/client-side.Commons/dataLayer/api/other/missionMessageApi';
 
 const MAX_LENGTH = 300;
 

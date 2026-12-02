@@ -15,7 +15,7 @@ const EMPTY_IDS: number[] = [];
 function memberName(m: MissionMemberItem): string {
     const u = m.User;
     const full = [u.FirstName, u.LastName].filter(Boolean).join(' ');
-    return full || u.DisplayName || u.UserName || `User ${u.Id}`;
+    return u.DisplayName || full || u.UserName || `User ${u.Id}`;
 }
 
 function initials(name: string): string {

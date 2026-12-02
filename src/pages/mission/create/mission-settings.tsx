@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/app.Commons/components/controls/button';
@@ -30,6 +31,7 @@ const EXPIRATION_OPTIONS: readonly SelectOption[] = [
 
 export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettingsPage'>) {
   const { t } = useTranslation();
+  const keyboardPadding = useKeyboardScrollPadding();
   const insets = useSafeAreaInsets();
   const creatingMissionQuery = useGetCreatingMissionQuery();
   const [patchCreatingMission] = usePatchCreatingMissionMutation();
@@ -95,7 +97,7 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
     <BlueGradientBackground>
     <KeyboardAvoidingView
       style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
-      behavior={Platform.OS === 'ios' ? undefined : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={0}
     >
       <View className="flex-1 overflow-hidden rounded-[20px] bg-card shadow-lg">
@@ -112,7 +114,7 @@ export function MissionSettingsPage({ navigation }: ScreenProps<'MissionSettings
           <X size={22} className="text-muted-foreground" />
         </Pressable>
       </View>
-      <ScrollView
+      <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }}
         contentContainerClassName="gap-4 p-4"
         keyboardShouldPersistTaps="handled"
       >

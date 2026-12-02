@@ -61,7 +61,7 @@ const SECTIONS: { title: string; paragraphs: string[]; warning?: { title: string
   {
     title: '9. Intellectual Property',
     paragraphs: [
-      'All content, trademarks, and technology are owned by PubSafe, LLC. You receive a limited, non-exclusive, non-transferable license to use the Services.',
+      'All content, trademarks, and technology are owned by PubSafe, Inc. You receive a limited, non-exclusive, non-transferable license to use the Services.',
     ],
   },
   {
@@ -119,7 +119,7 @@ const SECTIONS: { title: string; paragraphs: string[]; warning?: { title: string
   {
     title: '19. General Provisions',
     paragraphs: [
-      'Severability: if any provision is unenforceable, the rest remain in effect. These Terms and the Privacy Policy form the complete agreement between you and PubSafe, LLC.',
+      'Severability: if any provision is unenforceable, the rest remain in effect. These Terms and the Privacy Policy form the complete agreement between you and PubSafe, Inc.',
     ],
   },
 ];
@@ -149,18 +149,18 @@ export function TermsOfUsePage({ navigation, route }: ScreenProps<'TermsOfUse'>)
       </View>
 
       <ScrollView className="flex-1 bg-card" contentContainerClassName="px-5 py-4" persistentScrollbar>
-        <Text className="text-sm font-bold underline text-card-foreground">PubSafe, LLC</Text>
+        <Text className="text-sm font-bold underline text-card-foreground">PubSafe, Inc.</Text>
         <Text className="mt-1 text-sm font-bold text-card-foreground">Terms of Sale & Use</Text>
         <Text className="mt-1 text-sm italic text-muted-foreground">
-          Applies to All PubSafe, LLC Services, Applications, and Platforms
+          Applies to All PubSafe, Inc. Services, Applications, and Platforms
         </Text>
         <Text className="mt-1 text-xs font-semibold text-muted-foreground">Effective Date: June 11, 2026</Text>
 
         <Text className="mt-3 text-sm leading-5 text-muted-foreground">
-          This agreement governs all Services offered by PubSafe, LLC — a Florida limited liability company
+          This agreement governs all Services offered by PubSafe, Inc. — a Florida corporation
           ("Company," "we," "us," "our"). "Services" means all mobile applications, websites, platforms, and software
-          offered by PubSafe, LLC, including but not limited to Foot Pursuit, PubSafe Search Party, and any future
-          products under the PubSafe, LLC brand.
+          offered by PubSafe, Inc., including but not limited to Foot Pursuit, PubSafe Search Party, and any future
+          products under the PubSafe, Inc. brand.
         </Text>
         <Text className="mt-3 text-sm leading-5 text-muted-foreground">
           By downloading, installing, or using any PubSafe Service, you agree to be bound by these Terms.
@@ -187,7 +187,7 @@ export function TermsOfUsePage({ navigation, route }: ScreenProps<'TermsOfUse'>)
           Last Updated: June 11, 2026 · Contact & Support: pubsafe.net
         </Text>
         <Text className="mt-1 text-xs font-bold text-card-foreground">
-          PubSafe, LLC — A Florida Limited Liability Company
+          PubSafe, Inc. — A Florida Corporation
         </Text>
         <Text className="mt-3 text-sm font-semibold leading-5 text-card-foreground">
           By clicking "I Agree," you acknowledge that you have read, understood, and agree to be bound by these Terms

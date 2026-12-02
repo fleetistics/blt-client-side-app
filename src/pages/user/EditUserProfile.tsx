@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +32,7 @@ export function EditUserProfile({ navigation }: ScreenProps<'EditUserProfile'>) 
   // English source string itself — the translations backend keys resources by that text,
   // not by a separate id — so it doubles as the untranslated fallback with zero setup.
   const { t } = useTranslation();
+  const keyboardPadding = useKeyboardScrollPadding();
   const { data: currentEntity, isLoading } = useGetMyUser();
   const [patchUser] = usePatchUser();
   const isSubmittingRef = useRef(false);
@@ -82,7 +84,7 @@ export function EditUserProfile({ navigation }: ScreenProps<'EditUserProfile'>) 
     <BlueGradientBackground>
       <KeyboardAvoidingView
         style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
-        behavior={Platform.OS === 'ios' ? undefined : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0}
       >
         <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
@@ -99,7 +101,7 @@ export function EditUserProfile({ navigation }: ScreenProps<'EditUserProfile'>) 
               <X size={22} className="text-muted-foreground" />
             </Pressable>
           </View>
-          <ScrollView contentContainerClassName="gap-2.5 p-4" keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }} contentContainerClassName="gap-2.5 p-4" keyboardShouldPersistTaps="handled">
             {isLoading && (
               <View className="flex-row items-center gap-2">
                 <ActivityIndicator size="small" />

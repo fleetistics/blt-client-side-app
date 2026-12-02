@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Camera, CameraType } from 'react-native-camera-kit';
@@ -24,6 +25,7 @@ type JoinMissionFormValues = {
 
 export function JoinMissionCodePage({ navigation, route }: ScreenProps<'JoinMissionCodePage'>) {
   const { t } = useTranslation();
+  const keyboardPadding = useKeyboardScrollPadding();
   const insets = useSafeAreaInsets();
   const [joinMissionByKey] = useJoinMissionByKeyMutation();
   const [isPending, setIsPending] = useState(false);
@@ -81,7 +83,7 @@ export function JoinMissionCodePage({ navigation, route }: ScreenProps<'JoinMiss
     <BlueGradientBackground>
       <KeyboardAvoidingView
         style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
-        behavior={Platform.OS === 'ios' ? undefined : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0}
       >
         <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
@@ -98,7 +100,7 @@ export function JoinMissionCodePage({ navigation, route }: ScreenProps<'JoinMiss
               <X size={22} className="text-muted-foreground" />
             </Pressable>
           </View>
-          <ScrollView
+          <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }}
             contentContainerClassName="gap-2.5 p-4"
             keyboardShouldPersistTaps="handled"
           >
