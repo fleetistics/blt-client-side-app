@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
 import { CarFront, FileText, Flag, Hash, House, Mail, MapPin, ShieldCheck, Star, TriangleAlert, User, X } from '@/components/ui/icons';
@@ -38,6 +39,7 @@ const RACE_OPTIONS = ['White', 'Black', 'Hispanic', 'Asian', 'Other', 'Unknown']
 
 export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPage'>) {
   const { t } = useTranslation();
+  const keyboardPadding = useKeyboardScrollPadding();
   const insets = useSafeAreaInsets();
   const creatingMission = useGetCreatingMissionQuery();
   const [patchCreatingMission] = usePatchCreatingMissionMutation();
@@ -148,7 +150,7 @@ export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPa
     <BlueGradientBackground>
       <KeyboardAvoidingView
         style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
-        behavior={Platform.OS === 'ios' ? undefined : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0}
       >
         <View className="flex-1 overflow-hidden rounded-[20px] bg-card shadow-lg">
@@ -167,7 +169,7 @@ export function MissionDetailsPage({ navigation }: ScreenProps<'MissionDetailsPa
           </View>
           <ScrollView
             contentContainerClassName="gap-2 p-4"
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
             keyboardShouldPersistTaps="handled"
           >
             {isLoading && (

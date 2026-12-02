@@ -143,7 +143,7 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
                         <Text className="mt-2 text-lg font-bold text-neutral-900">Licensing</Text>
                         <Text className="text-center text-sm text-neutral-800">Blue Locate Tactical — Law Enforcement Coordination</Text>
                         <Text className="text-sm text-neutral-800">Version {appVersion ?? '1.0.0'}</Text>
-                        <Text className="text-xs text-neutral-500">© {new Date().getFullYear()} PubSafe, LLC. All rights reserved.</Text>
+                        <Text className="text-xs text-neutral-500">© {new Date().getFullYear()} PubSafe, Inc. All rights reserved.</Text>
                         <TouchableOpacity testID="close-licensing" className="mt-4 w-full items-center rounded-xl bg-blue-700 py-3.5" activeOpacity={0.8} onPress={() => setLicensingOpen(false)}>
                             <Text className="font-bold text-white">Close</Text>
                         </TouchableOpacity>

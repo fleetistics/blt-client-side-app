@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { Alert as StatusAlert, AlertDescription } from '@/app.Commons/components/controls/alert';
 import { Label } from '@/app.Commons/components/controls/label';
@@ -10,6 +11,7 @@ import { submitIssueReport } from '@/app.Commons/services/logging/logUploadServi
 import type { NavigatorPages } from '@/navigator/pages-config';
 
 export function ReportIssuePage() {
+  const keyboardPadding = useKeyboardScrollPadding();
   const route = useRoute<RouteProp<NavigatorPages, 'ReportIssuePage'>>();
   const issueContext = route.params?.issueContext;
   const [description, setDescription] = useState('');
@@ -41,10 +43,10 @@ export function ReportIssuePage() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? undefined : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={0}
     >
-      <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 p-4">
+      <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }} className="flex-1 bg-background" contentContainerClassName="gap-4 p-4">
         <Text className="text-lg font-medium">Report an Issue</Text>
 
         {issueContext ? (

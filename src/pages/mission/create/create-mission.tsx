@@ -2,6 +2,7 @@ import { FullMissionDto, MissionCreatePatchDto, MissionDetailsPatchDto, MissionP
 import { ScreenProps } from "@/navigator/pages-config";
 import { useEffect, useRef } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/app.Commons/components/controls/button';
 import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
@@ -31,6 +32,7 @@ export type EditCreatingMission = Omit<FullMissionDto, 'MissionDetails'> & {
 
 export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage'>) {
   const { t } = useTranslation();
+  const keyboardPadding = useKeyboardScrollPadding();
   const insets = useSafeAreaInsets();
   const myUser = useGetMyUser();
   const creatingMissionQuery = useGetCreatingMissionQuery();
@@ -116,7 +118,7 @@ export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage
     <BlueGradientBackground>
     <KeyboardAvoidingView
       style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
-      behavior={Platform.OS === 'ios' ? undefined : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={0}
     >
       <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
@@ -133,7 +135,7 @@ export function CreateMissionPage({ navigation }: ScreenProps<'CreateMissionPage
           <X size={22} className="text-muted-foreground" />
         </Pressable>
       </View>
-      <ScrollView
+      <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }}
         contentContainerClassName="gap-2.5 p-4"
         keyboardShouldPersistTaps="handled"
       >

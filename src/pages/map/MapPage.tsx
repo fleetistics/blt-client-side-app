@@ -28,6 +28,8 @@ import { AVATAR_COLORS, MapMarkerPopup, type MarkerPopupData } from './MapMarker
 import { ShareUpdateModal } from './ShareUpdateModal';
 
 // Approximate heights (dp) of the marker popup, used to keep the focused marker visible above it.
+/** Zoom level at which roughly 200 m of ground spans the phone screen width. */
+const MY_LOCATION_ZOOM = 17.75;
 const POPUP_HEIGHT_DP = 300;
 const POPUP_HEIGHT_REDUCED_DP = 210;
 const FIT_PADDING = { top: 90, bottom: 90, left: 40, right: 40 };
@@ -110,7 +112,7 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
      * the camera centre is moved south by half the popup height (converted from dp to degrees at the target zoom).
      */
     const focusOnLocation = (lat: number, lng: number, isCurUser: boolean) => {
-        const zoom = 15;
+        const zoom = isCurUser ? MY_LOCATION_ZOOM : 15;
         const popupHeightDp = isCurUser ? POPUP_HEIGHT_REDUCED_DP : POPUP_HEIGHT_DP;
         const metersPerDp = (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
         const latOffset = (popupHeightDp / 2 * metersPerDp) / 111320;
@@ -198,7 +200,7 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
             GlobalToast.ShowError('Your location is not available yet.');
             return;
         }
-        mapRef.current?.animateCamera({ center: { latitude: latestLocation.Lat, longitude: latestLocation.Lng }, zoom: 15 }, { duration: 400 });
+        mapRef.current?.animateCamera({ center: { latitude: latestLocation.Lat, longitude: latestLocation.Lng }, zoom: MY_LOCATION_ZOOM }, { duration: 400 });
     };
 
     const fitToTeam = () => {
@@ -259,7 +261,7 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
         if (selected.isCurUser) {
             if (latestLocation?.Lat == null || latestLocation?.Lng == null) return null;
             const u = myUserData;
-            const name = [u?.FirstName, u?.LastName].filter(Boolean).join(' ') || u?.DisplayName || 'You';
+            const name = u?.DisplayName || [u?.FirstName, u?.LastName].filter(Boolean).join(' ') || 'You';
             return {
                 userId: selected.userId, name: `${name} (You)`, lat: latestLocation.Lat, lng: latestLocation.Lng,
                 phone: u?.Phone, avatarPreviewUrl: u?.AvatarImage?.PreviewUrl ?? undefined, avatarUrl: u?.AvatarImage?.Url ?? undefined,
@@ -271,7 +273,7 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
         const u = members.find((m) => m.User.Id === selected.userId)?.User;
         const fullName = [u?.FirstName, u?.LastName].filter(Boolean).join(' ');
         return {
-            userId: item.UserId, name: fullName || u?.DisplayName || item.Label, lat: item.Latitude, lng: item.Longitude,
+            userId: item.UserId, name: u?.DisplayName || fullName || item.Label, lat: item.Latitude, lng: item.Longitude,
             lastUpdate: item.LatestOnMapUpdate, phone: u?.Phone,
             avatarPreviewUrl: u?.AvatarImage?.PreviewUrl ?? undefined, avatarUrl: u?.AvatarImage?.Url ?? undefined,
             isPrimaryTarget: item.HasFocus,
@@ -300,7 +302,7 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
                 {searchResults.length > 0 && (
                     <View className="absolute left-3 right-[68px] top-16 z-20 overflow-hidden rounded-xl bg-white shadow-lg" style={{ elevation: 8 }}>
                         {searchResults.map(({ User: u }, i) => {
-                            const name = [u.FirstName, u.LastName].filter(Boolean).join(' ') || u.DisplayName || u.UserName || `User ${u.Id}`;
+                            const name = u.DisplayName || [u.FirstName, u.LastName].filter(Boolean).join(' ') || u.UserName || `User ${u.Id}`;
                             return (
                                 <TouchableOpacity
                                     key={u.Id}

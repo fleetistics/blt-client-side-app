@@ -1,6 +1,6 @@
 import { Image, Linking, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/app.Commons/components/controls/text';
-import { Copy, Crosshair, MessageSquare, Phone, Triangle, X } from '@/components/ui/icons';
+import { Copy, Crosshair, MapPin, MessageSquare, Phone, Triangle, X } from '@/components/ui/icons';
 import { copyToClipboard } from './copy-to-clipboard';
 import { MapUtils } from '@/app.Commons/helpers/map-utils';
 
@@ -56,6 +56,8 @@ export function MapMarkerPopup({ data, onClose, onMessage, onSetPrimaryTarget, o
     const coords = formatCoords(data.lat, data.lng);
     const avatarColor = AVATAR_COLORS[data.userId % AVATAR_COLORS.length];
     const callPhone = () => data.phone && Linking.openURL(`tel:${data.phone}`);
+    /** Opens the location in the device's default maps app. */
+    const openInMaps = () => Linking.openURL(MapUtils.GetOpenInMapsUrl(data.lat, data.lng, data.name));
 
     return (
         <View className="absolute bottom-4 left-3 right-3 gap-3 rounded-2xl bg-card p-4 shadow-lg" style={{ elevation: 10, zIndex: 20 }}>
@@ -97,8 +99,11 @@ export function MapMarkerPopup({ data, onClose, onMessage, onSetPrimaryTarget, o
                 <TouchableOpacity testID="popup-center" className="p-1" hitSlop={8} onPress={onCenter}>
                     <Crosshair size={20} color="#e53935" />
                 </TouchableOpacity>
-                <TouchableOpacity className="flex-1" onPress={() => Linking.openURL(MapUtils.GetOpenInMapsUrl(data.lat, data.lng, data.name))}>
+                <TouchableOpacity className="flex-1" onPress={openInMaps}>
                     <Text className="text-sm font-medium">{coords}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity testID="popup-open-in-maps" className="h-9 w-9 items-center justify-center rounded-lg bg-card" onPress={openInMaps}>
+                    <MapPin size={16} color="#6b7280" />
                 </TouchableOpacity>
                 <TouchableOpacity className="h-9 w-9 items-center justify-center rounded-lg bg-card" onPress={() => copyToClipboard(coords, 'Coordinates')}>
                     <Copy size={16} color="#6b7280" />
