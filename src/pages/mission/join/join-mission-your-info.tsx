@@ -1,32 +1,37 @@
-import type { UserPatchDto } from "@/client-side.Commons/dataLayer/open-api";
-import { ScreenProps } from "@/navigator/pages-config";
-import { useEffect, useRef } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { UserPatchDto } from '@/client-side.Commons/dataLayer/open-api';
+import { ScreenProps } from '@/navigator/pages-config';
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { Button } from '@/app.Commons/components/controls/button';
-import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
-import { X } from '@/components/ui/icons';
+import { PanelPage } from '@/components/ui/panel-page';
+
 import { Text } from '@/app.Commons/components/controls/text';
 import { ControlField } from '@/app.Commons/components/form/control-field';
 import { PhoneField } from '@/app.Commons/components/form/phone-field';
 import { SubmitButton } from '@/app.Commons/components/form/submit-button';
 import { MediaSelector } from '@/app.Commons/components/image/media-selector';
 import { MapIconPicker } from '@/app.Commons/components/team/map-icon-picker';
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
-import { useGetMyUser, usePatchUser } from "@/client-side.Commons/dataLayer/api/user/myUserApi";
-import { GlobalAlert } from "@/client-side.Commons/lib/global-alert";
-import { getErrorMessage } from "@/client-side.Commons/dataLayer/core/apiError";
-import { EditUser, EditUserGroupKey, EditUserHelper } from "@/client-side.Commons/dataLayer/model/user/edit-user";
-import { BuildFormPatchValue } from "@/client-side.Commons/helpers/form-helper";
-import { StartMediaUpload } from "@/app.Commons/services/media-uploader/mediaUploadService";
-import { GlobalToast } from "@/client-side.Commons/lib/global-toast";
+import {
+  useGetMyUser,
+  usePatchUser,
+} from '@/client-side.Commons/dataLayer/api/user/myUserApi';
+import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
+import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
+import {
+  EditUser,
+  EditUserGroupKey,
+  EditUserHelper,
+} from '@/client-side.Commons/dataLayer/model/user/edit-user';
+import { BuildFormPatchValue } from '@/client-side.Commons/helpers/form-helper';
+import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
+import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 
-export function JoinMissionYourInfoPage({ navigation }: ScreenProps<'JoinMissionYourInfoPage'>) {
+export function JoinMissionYourInfoPage({
+  navigation,
+}: ScreenProps<'JoinMissionYourInfoPage'>) {
   const { t } = useTranslation();
-  const keyboardPadding = useKeyboardScrollPadding();
-  const insets = useSafeAreaInsets();
   const myUser = useGetMyUser();
   const [patchUser] = usePatchUser();
 
@@ -51,8 +56,11 @@ export function JoinMissionYourInfoPage({ navigation }: ScreenProps<'JoinMission
   useEffect(() => {
     if (!loadError || loadErrorShownRef.current) return;
     loadErrorShownRef.current = true;
-    GlobalAlert.ShowError(getErrorMessage(loadError), t('Could not load your information'), undefined, () =>
-      navigation.replace('FirstChoicePage')
+    GlobalAlert.ShowError(
+      getErrorMessage(loadError),
+      t('Could not load your information'),
+      undefined,
+      () => navigation.replace('FirstChoicePage'),
     );
   }, [loadError, navigation, t]);
 
@@ -64,7 +72,7 @@ export function JoinMissionYourInfoPage({ navigation }: ScreenProps<'JoinMission
     reset(user);
   }, [isLoaded, myUser.data, reset]);
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit(async values => {
     if (isSubmittingRef.current || myUser.data?.Id === undefined) return;
     isSubmittingRef.current = true;
     try {
@@ -79,90 +87,85 @@ export function JoinMissionYourInfoPage({ navigation }: ScreenProps<'JoinMission
       navigation.navigate('JoinMissionCodePage');
     } catch (e) {
       console.warn(`JoinMissionYourInfoPage::onSubmit failed`, e);
-      GlobalAlert.ShowError(getErrorMessage(e, t('Unknown error')), t('Could not update your information'));
+      GlobalAlert.ShowError(
+        getErrorMessage(e, t('Unknown error')),
+        t('Could not update your information'),
+      );
     } finally {
       isSubmittingRef.current = false;
     }
   });
 
   return (
-    <BlueGradientBackground>
-    <KeyboardAvoidingView
-      style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={0}
+    <PanelPage
+      title={t('Your Information')}
+      onBack={() => navigation.replace('FirstChoicePage')}
+      disabled={isSubmitting}
+      contentClassName="gap-4 p-4"
     >
-      <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
-      <View className="items-center justify-center px-12 pb-1 pt-4">
-        <Text className="text-center text-xl font-semibold text-card-foreground">{t('Your Information')}</Text>
-        <Pressable
-          className="absolute right-3 top-3 h-9 w-9 items-center justify-center"
-          hitSlop={8}
+      {isLoading && (
+        <View className="flex-row items-center gap-2">
+          <ActivityIndicator size="small" />
+          <Text className="text-sm text-muted-foreground">{t('Loading')}</Text>
+        </View>
+      )}
+
+      <ControlField
+        control={control}
+        name="FirstName"
+        label={t('First Name')}
+        editable={fieldsEditable}
+        rules={{
+          validate: v =>
+            !!String(v ?? '').trim() || t('First name is required'),
+        }}
+      />
+      <ControlField
+        control={control}
+        name="LastName"
+        label={t('Last Name')}
+        editable={fieldsEditable}
+      />
+      <PhoneField
+        control={control}
+        name="Phone"
+        label={t('Phone Number')}
+        editable={fieldsEditable}
+      />
+      <MediaSelector
+        control={control}
+        name="Medias"
+        label={t('Profile Photo')}
+        groupKey={EditUserGroupKey.Avatar}
+        singleMode
+        hideVideo
+        readOnly={!fieldsEditable}
+      />
+      <MapIconPicker
+        control={control}
+        name="IconKeyOnMap"
+        label={t('Map Icon')}
+        editable={fieldsEditable}
+      />
+
+      <View className="flex-row gap-3">
+        <Button
+          variant="secondary"
+          className="flex-1"
           onPress={() => navigation.replace('FirstChoicePage')}
           disabled={isSubmitting}
-          accessibilityRole="button"
-          accessibilityLabel={t('Close')}
         >
-          <X size={22} className="text-muted-foreground" />
-        </Pressable>
+          <Text>{t('Back')}</Text>
+        </Button>
+        <SubmitButton
+          className="flex-1"
+          onPress={() => onSubmit()}
+          isSubmitting={isSubmitting}
+          disabled={!fieldsEditable}
+        >
+          <Text>{t('Save')}</Text>
+        </SubmitButton>
       </View>
-      <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }}
-        contentContainerClassName="gap-4 p-4"
-        keyboardShouldPersistTaps="handled"
-      >
-        {isLoading && (
-          <View className="flex-row items-center gap-2">
-            <ActivityIndicator size="small" />
-            <Text className="text-sm text-muted-foreground">{t('Loading')}</Text>
-          </View>
-        )}
-
-        <ControlField
-          control={control}
-          name="FirstName"
-          label={t('First Name')}
-          editable={fieldsEditable}
-          rules={{ validate: (v) => !!String(v ?? '').trim() || t('First name is required') }}
-        />
-        <ControlField
-          control={control}
-          name="LastName"
-          label={t('Last Name')}
-          editable={fieldsEditable}
-        />
-        <PhoneField
-          control={control}
-          name="Phone"
-          label={t('Phone Number')}
-          editable={fieldsEditable}
-        />
-        <MediaSelector
-          control={control}
-          name="Medias"
-          label={t('Profile Photo')}
-          groupKey={EditUserGroupKey.Avatar}
-          singleMode
-          hideVideo
-          readOnly={!fieldsEditable}
-        />
-        <MapIconPicker control={control} name="IconKeyOnMap" label={t('Map Icon')} editable={fieldsEditable} />
-
-        <View className="flex-row gap-3">
-          <Button variant="secondary" className="flex-1" onPress={() => navigation.replace('FirstChoicePage')} disabled={isSubmitting}>
-            <Text>{t('Back')}</Text>
-          </Button>
-          <SubmitButton
-            className="flex-1"
-            onPress={() => onSubmit()}
-            isSubmitting={isSubmitting}
-            disabled={!fieldsEditable}
-          >
-            <Text>{t('Save')}</Text>
-          </SubmitButton>
-        </View>
-      </ScrollView>
-      </View>
-    </KeyboardAvoidingView>
-    </BlueGradientBackground>
+    </PanelPage>
   );
 }

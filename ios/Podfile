@@ -50,5 +50,17 @@ target 'bltApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode only supports iOS deployment targets >= 15.0; some pods (e.g. react-native-blob-util
+    # PrivacyInfo bundle) still declare 11.0.
+    min_target = 15.0
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |bc|
+        current = bc.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || current.to_f < min_target
+          bc.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_target.to_s
+        end
+      end
+    end
   end
 end

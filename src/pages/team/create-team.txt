@@ -120,7 +120,7 @@ export function CreateTeamPage({ navigation }: ScreenProps<'CreateTeamPage'>) {
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? undefined : 'height'}
-      keyboardVerticalOffset={0}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
     >
       <ScrollView
         className="flex-1 bg-background"

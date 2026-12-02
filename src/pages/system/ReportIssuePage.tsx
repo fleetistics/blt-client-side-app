@@ -44,7 +44,7 @@ export function ReportIssuePage() {
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={0}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
     >
       <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }} className="flex-1 bg-background" contentContainerClassName="gap-4 p-4">
         <Text className="text-lg font-medium">Report an Issue</Text>
