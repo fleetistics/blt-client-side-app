@@ -15,7 +15,7 @@ const SECTIONS: { title: string; paragraphs: string[]; warning?: { title: string
   {
     title: '2. About Our Services',
     paragraphs: [
-      'Services may include: foot pursuit coordination, location sharing, public safety communication, and community coordination tools. Services are NOT affiliated with, endorsed by, or monitored by any government agency, emergency management authority, law enforcement, fire department, or rescue service. Always call 911 in a life-threatening emergency.',
+      'Services may include foot pursuit coordination, location sharing, public safety communication, and community coordination tools. Services are NOT affiliated with, endorsed by, or monitored by any government agency, emergency management authority, law enforcement agency, fire department, or rescue service. Always call 911 in a life-threatening emergency.',
     ],
   },
   {
@@ -55,7 +55,7 @@ const SECTIONS: { title: string; paragraphs: string[]; warning?: { title: string
   {
     title: '8. Privacy Policy',
     paragraphs: [
-      'Our full Privacy Policy is at pubsafe.net/privacy and is incorporated into this agreement. Data is processed in the United States.',
+      'Our full Privacy Policy is available at pubsafe.net/privacy and is incorporated into this agreement. Data is processed in the United States.',
     ],
   },
   {
@@ -85,7 +85,7 @@ const SECTIONS: { title: string; paragraphs: string[]; warning?: { title: string
   {
     title: '13. Disclaimer of Warranties',
     paragraphs: [
-      'THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE." WE DISCLAIM ALL WARRANTIES INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.',
+      'THE SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE." WE DISCLAIM ALL WARRANTIES, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.',
     ],
   },
   {
@@ -97,13 +97,13 @@ const SECTIONS: { title: string; paragraphs: string[]; warning?: { title: string
   {
     title: '15. Mandatory Arbitration',
     paragraphs: [
-      'All disputes are resolved by binding individual arbitration in Hillsborough County, Florida — not a jury trial. No class actions are permitted. The Federal Arbitration Act governs; Florida law applies to the merits.',
+      'All disputes are resolved by binding individual arbitration in Hillsborough County, Florida, not a jury trial. No class actions are permitted. The Federal Arbitration Act governs; Florida law applies to the merits.',
     ],
   },
   {
     title: '16. Governing Law',
     paragraphs: [
-      'Governed by the laws of the State of Florida. Exclusive venue for non-arbitration matters is Hillsborough County, Florida.',
+      'These Terms are governed by the laws of the State of Florida. Exclusive venue for non-arbitration matters is Hillsborough County, Florida.',
     ],
   },
   {
@@ -119,7 +119,7 @@ const SECTIONS: { title: string; paragraphs: string[]; warning?: { title: string
   {
     title: '19. General Provisions',
     paragraphs: [
-      'Severability: if any provision is unenforceable, the rest remain in effect. These Terms and the Privacy Policy form the complete agreement between you and PubSafe, Inc.',
+      'Severability: If any provision is unenforceable, the remaining provisions remain in effect. These Terms and the Privacy Policy form the complete agreement between you and PubSafe, Inc.',
     ],
   },
 ];
@@ -157,8 +157,8 @@ export function TermsOfUsePage({ navigation, route }: ScreenProps<'TermsOfUse'>)
         <Text className="mt-1 text-xs font-semibold text-muted-foreground">Effective Date: June 11, 2026</Text>
 
         <Text className="mt-3 text-sm leading-5 text-muted-foreground">
-          This agreement governs all Services offered by PubSafe, Inc. — a Florida corporation
-          ("Company," "we," "us," "our"). "Services" means all mobile applications, websites, platforms, and software
+          This agreement governs all Services offered by PubSafe, Inc., a Florida corporation
+          ("Company," "we," "us," or "our"). "Services" means all mobile applications, websites, platforms, and software
           offered by PubSafe, Inc., including but not limited to Foot Pursuit, PubSafe Search Party, and any future
           products under the PubSafe, Inc. brand.
         </Text>
@@ -184,7 +184,7 @@ export function TermsOfUsePage({ navigation, route }: ScreenProps<'TermsOfUse'>)
         ))}
 
         <Text className="mt-5 text-xs text-muted-foreground">
-          Last Updated: June 11, 2026 · Contact & Support: pubsafe.net
+          Last Updated: June 11, 2026 | Contact & Support: pubsafe.net
         </Text>
         <Text className="mt-1 text-xs font-bold text-card-foreground">
           PubSafe, Inc. — A Florida Corporation
