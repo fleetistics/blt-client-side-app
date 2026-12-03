@@ -26,20 +26,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    window = UIWindow(frame: UIScreen.main.bounds)
-
-    factory.startReactNative(
-      withModuleName: "BLT",
-      in: window,
-      launchOptions: launchOptions
-    )
-
-    showSplashScreen()
-
+    // Window creation and startReactNative happen in SceneDelegate (UIScene lifecycle).
     return true
   }
 
-  private func showSplashScreen() {
+  func application(
+    _ application: UIApplication,
+    configurationForConnecting connectingSceneSession: UISceneSession,
+    options: UIScene.ConnectionOptions
+  ) -> UISceneConfiguration {
+    let config = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    config.delegateClass = SceneDelegate.self
+    return config
+  }
+
+  func showSplashScreen() {
     if let splashClass = NSClassFromString("SplashView") as? NSObject.Type,
         let splashInstance = splashClass.perform(NSSelectorFromString("sharedInstance"))?.takeUnretainedValue() as? NSObject {
         splashInstance.perform(NSSelectorFromString("showSplash"))
