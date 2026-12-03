@@ -45,26 +45,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let splashInstance = splashClass.perform(NSSelectorFromString("sharedInstance"))?.takeUnretainedValue() as? NSObject {
         splashInstance.perform(NSSelectorFromString("showSplash"))
     }
-    applySplashVariant()
-  }
-
-  /// Saved by JS (splash-variant.ts) via RN `Settings` -> UserDefaults, so a change applies on the next launch.
-  /// Variant "b" = alternate full-screen image, drawn over the default LaunchScreen.storyboard content
-  /// inside react-native-splash-view's window (so hideSplash() fades it out too).
-  private func applySplashVariant() {
-    guard UserDefaults.standard.string(forKey: "splashVariant") == "b",
-          let image = UIImage(named: "splashB") else { return }
-    let splashWindow = UIApplication.shared.connectedScenes
-      .compactMap { $0 as? UIWindowScene }
-      .flatMap { $0.windows }
-      .first { $0.windowLevel == UIWindow.Level.alert + 1 }
-    guard let host = splashWindow?.rootViewController?.view else { return }
-    let imageView = UIImageView(image: image)
-    imageView.contentMode = .scaleAspectFill
-    imageView.clipsToBounds = true
-    imageView.frame = host.bounds
-    imageView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    host.addSubview(imageView)
   }
 }
 

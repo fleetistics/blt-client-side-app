@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Alert, Linking, Modal, ScrollView, Switch, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, Linking, Modal, Switch, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Text } from '@/app.Commons/components/controls/text';
-import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
+import { PanelPage } from '@/components/ui/panel-page';
 import {
-    CircleUser, FileText, Fingerprint, Globe, Landmark, Lock, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, Users, X,
+    CircleUser, FileText, Fingerprint, Globe, Landmark, Lock, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, Users,
     type LucideIcon,
 } from '@/components/ui/icons';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
@@ -61,7 +61,6 @@ const FEEDBACK_EMAIL = 'feedback@pubsafesos.net';
 type PinDialog = { mode: 'set' | 'disable'; step: 'enter' | 'confirm'; first: string } | null;
 
 export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
-    const insets = useSafeAreaInsets();
     const { data: myUser } = useGetMyUser();
     const { data: activeFullMission } = useGetActiveMissionQuery();
     const [leaveMission] = useLeaveMissionMutation();
@@ -152,6 +151,10 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
         }
     };
 
+    // Only the final step of setting a PIN (the second entry) waits for an explicit OK; the first entry and
+    // the "turn off" check submit as soon as all digits are typed.
+    const isPinConfirmStep = pinDialog?.mode === 'set' && pinDialog.step === 'confirm';
+
     const pinDialogTitle = pinDialog?.mode === 'disable' ? 'Enter your PIN to turn it off'
         : pinDialog?.step === 'confirm' ? 'Confirm your PIN' : `Choose a ${PIN_LENGTH}-digit PIN`;
 
@@ -196,58 +199,56 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
     };
 
     return (
-        <BlueGradientBackground>
-        <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}>
-            <View className="overflow-hidden rounded-[20px] bg-card shadow-lg" style={{ maxHeight: '100%' }}>
-            <View className="items-center justify-center px-12 pb-1 pt-4">
-                <Text className="text-center text-xl font-semibold text-card-foreground">Settings</Text>
-                <TouchableOpacity testID="close-settings" className="absolute right-3 top-3 h-9 w-9 items-center justify-center" hitSlop={8} activeOpacity={0.7} onPress={() => navigation.goBack()}>
-                    <X size={22} className="text-muted-foreground" />
-                </TouchableOpacity>
-            </View>
-            <ScrollView>
-                <View className="flex-row items-center gap-3 border-b border-border bg-muted px-5 py-4">
-                    <CircleUser size={40} color="#64748b" />
-                    <View className="flex-1">
-                        <Text className="text-lg font-bold" numberOfLines={1}>{name ?? ''}</Text>
-                        <Text className="text-sm text-muted-foreground">Officer</Text>
-                    </View>
+        <PanelPage title="Settings" onBack={() => navigation.goBack()} contentClassName="">
+            <View className="flex-row items-center gap-3 border-b border-border bg-muted px-5 py-4">
+                <CircleUser size={40} color="#64748b" />
+                <View className="flex-1">
+                    <Text className="text-lg font-bold" numberOfLines={1}>{name ?? ''}</Text>
+                    <Text className="text-sm text-muted-foreground">Officer</Text>
                 </View>
-                <Row icon={CircleUser} title="Edit Profile" onPress={() => navigation.navigate('EditUserProfile')} />
-                <Row icon={Fingerprint} title="Unlock with Biometrics" subtitle="Use biometrics to unlock the app"
-                    toggle={{ value: isBiometryEnabled, onChange: toggleBiometry, disabled: biometryType == null || isBiometryBusy }} />
-                <Row icon={Lock} title="Require PIN on Open" subtitle={`Ask for a ${PIN_LENGTH}-digit PIN each time the app opens`}
-                    toggle={{ value: isPinEnabled, onChange: openPinDialog, disabled: isPinBusy }} />
-                <Row icon={Landmark} title="Covert Operations Mode" subtitle={'Opens as "BLT – Big Lucky Tables" casino screen (PIN required)'}
-                    toggle={{ value: isAltSplash, onChange: toggleCovertMode }} />
-                <Row icon={Plus} title="Create Team" onPress={() => navigation.navigate('CreateMissionPage')} />
-                <Row icon={RefreshCw} title="Switch Teams" onPress={() => navigation.navigate('JoinMissionCodePage')} />
-                <Row icon={Users} title="Leave Team" onPress={onLeaveTeam} />
-                {isMissionCreator && <Row icon={Trash2} title="Cancel Team" danger onPress={onCancelTeam} />}
-                <Row icon={Globe} title="Get Free Team Manager Account"
-                    onPress={() => Linking.openURL('https://pubsafe.net/organization').catch(() => Alert.alert('Error', 'Could not open the browser.'))} />
-                <Row icon={FileText} title="Licensing" onPress={() => setLicensingOpen(true)} />
-                <Row icon={MessageCircle} title="Send Feedback" onPress={onSendFeedback} />
-            </ScrollView>
             </View>
-            <Modal visible={pinDialog !== null} transparent animationType="fade" onRequestClose={closePinDialog}>
-                <View className="flex-1 items-center justify-center bg-black/50 px-6">
+            <Row icon={CircleUser} title="Edit Profile" onPress={() => navigation.navigate('EditUserProfile')} />
+            <Row icon={Fingerprint} title="Unlock with Biometrics" subtitle="Use biometrics to unlock the app"
+                toggle={{ value: isBiometryEnabled, onChange: toggleBiometry, disabled: biometryType == null || isBiometryBusy }} />
+            <Row icon={Lock} title="Require PIN on Open" subtitle={`Ask for a ${PIN_LENGTH}-digit PIN each time the app opens`}
+                toggle={{ value: isPinEnabled, onChange: openPinDialog, disabled: isPinBusy }} />
+            <Row icon={Landmark} title="Covert Operations Mode" subtitle={'Opens as "BLT – Big Lucky Tables" casino screen (PIN required)'}
+                toggle={{ value: isAltSplash, onChange: toggleCovertMode }} />
+            <Row icon={Plus} title="Create Team" onPress={() => navigation.navigate('CreateMissionPage')} />
+            <Row icon={RefreshCw} title="Switch Teams" onPress={() => navigation.navigate('JoinMissionCodePage')} />
+            <Row icon={Users} title="Leave Team" onPress={onLeaveTeam} />
+            {isMissionCreator && <Row icon={Trash2} title="Cancel Team" danger onPress={onCancelTeam} />}
+            <Row icon={Globe} title="Get Free Team Manager Account"
+                onPress={() => Linking.openURL('https://pubsafe.net/organization').catch(() => Alert.alert('Error', 'Could not open the browser.'))} />
+            <Row icon={FileText} title="Licensing" onPress={() => setLicensingOpen(true)} />
+            <Row icon={MessageCircle} title="Send Feedback" onPress={onSendFeedback} />
+            {/* The number pad has no return key, so the dialog (with its OK button) must stay above the keyboard:
+                KeyboardAvoidingView pads the bottom by the keyboard height and the centered dialog moves up.
+                keyboard-controller tracks the keyboard inside Modal windows on Android too; statusBarTranslucent
+                makes the modal window full-screen so its frame matches the keyboard coordinates. */}
+            <Modal visible={pinDialog !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={closePinDialog}>
+                <KeyboardAvoidingView behavior="padding" className="flex-1 items-center justify-center bg-black/50 px-6">
                     <View className="w-full items-center gap-4 rounded-3xl bg-white px-6 py-7">
                         <Lock size={40} color="#1d4ed8" />
                         <Text className="text-center text-lg font-bold text-neutral-900">{pinDialogTitle}</Text>
                         <PinInput testID="pin-setup-input" variant="dark" autoFocus value={pinValue}
-                            onChange={(v) => { setPinValue(v); setPinError(undefined); }} />
+                            onChange={(v) => { setPinValue(v); setPinError(undefined); }}
+                            onComplete={(v) => { if (!isPinConfirmStep) void submitPin(v); }} />
                         <Text className="h-4 text-xs text-red-600">{pinError ?? ''}</Text>
                         <View className="w-full flex-row gap-3">
                             <TouchableOpacity testID="pin-cancel" className="flex-1 items-center rounded-xl bg-neutral-200 py-3.5" activeOpacity={0.8} onPress={closePinDialog}>
                                 <Text className="font-bold text-neutral-800">Cancel</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity testID="pin-submit" disabled={isPinBusy} className="flex-1 items-center rounded-xl bg-blue-700 py-3.5" activeOpacity={0.8} onPress={() => void submitPin(pinValue)}>
-                                <Text className="font-bold text-white">{pinDialog?.mode === 'set' && pinDialog.step === 'enter' ? 'Next' : 'OK'}</Text>
-                            </TouchableOpacity>
+                            {isPinConfirmStep && (
+                                <TouchableOpacity testID="pin-submit" disabled={isPinBusy || pinValue.length !== PIN_LENGTH}
+                                    className={`flex-1 items-center rounded-xl bg-blue-700 py-3.5 ${pinValue.length !== PIN_LENGTH ? 'opacity-50' : ''}`}
+                                    activeOpacity={0.8} onPress={() => void submitPin(pinValue)}>
+                                    <Text className="font-bold text-white">OK</Text>
+                                </TouchableOpacity>
+                            )}
                         </View>
                     </View>
-                </View>
+                </KeyboardAvoidingView>
             </Modal>
             <Modal visible={licensingOpen} transparent animationType="fade" onRequestClose={() => setLicensingOpen(false)}>
                 <View className="flex-1 items-center justify-center bg-black/50 px-6">
@@ -263,7 +264,6 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
                     </View>
                 </View>
             </Modal>
-        </View>
-        </BlueGradientBackground>
+        </PanelPage>
     );
 }

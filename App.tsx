@@ -14,7 +14,8 @@ import { UserSessionProvider } from '@/client-side.Commons/userSession/userSessi
 import { MainRouter } from '@/navigator/main-router';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
 import { useEffect } from 'react';
-import { hideSplash } from 'react-native-splash-view';
+import { InitBackgroundHost } from '@/client-side.Impl/bootstrap/init-app-background';
+import { hideSplashOnce } from '@/client-side.Impl/bootstrap/splash-control';
 import { InitAppStateListener } from '@/app.Commons/services/app-state-context';
 import { MediaUploadService } from '@/app.Commons/services/media-uploader/mediaUploadService';
 import { TeamContextService } from '@/app.Commons/services/team/teamContextService';
@@ -76,9 +77,9 @@ function App({ e2eMockMap }: AppProps) {
     // client-side.Commons/dataLayer/outbox).
     getOutbox(store).start(reactNativeOutboxPlatform);
     void initI18n(reactNativeI18nPlatform, { noTranslation: true });
-    setTimeout(() => {
-      hideSplash();
-    }, 10);
+    // Normally the splash is hidden once the JS background has drawn (InitBackgroundHost); this is only a fallback.
+    const fallback = setTimeout(hideSplashOnce, 2500);
+    return () => clearTimeout(fallback);
   }, []);
 
   // Background translation refresh — mount once at the app root, after the initI18n()
@@ -93,6 +94,7 @@ function App({ e2eMockMap }: AppProps) {
          <KeyboardProvider>
           <StatusBar barStyle={isDarkColorScheme ? 'light-content' : 'dark-content'} />
           {/* The PIN (if enabled in Settings) is asked before the session check starts. */}
+          <InitBackgroundHost>
           <PinGate skip={isE2EMode()}>
           <UserSessionProvider mockSession={isE2EMode() ? { UserId: -1, SessionId: -1, PlatformId: 1 } : undefined}>
             <UserSettingsProvider skipBlocking={isE2EMode()}>
@@ -104,6 +106,7 @@ function App({ e2eMockMap }: AppProps) {
             </UserSettingsProvider>
           </UserSessionProvider>
           </PinGate>
+          </InitBackgroundHost>
          </KeyboardProvider>
         </SafeAreaProvider>
       </Provider>

@@ -25,7 +25,6 @@ export function PinGate({ children, skip }: { children: ReactNode; skip?: boolea
   // Top edge of the keyboard (screen y), so the covert-mode card can sit right above it on any device.
   const { height: windowHeight } = useWindowDimensions();
   const [keyboardTop, setKeyboardTop] = useState<number | null>(null);
-  const [cardHeight, setCardHeight] = useState(76);
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (e) => setKeyboardTop(e.endCoordinates.screenY));
     const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardTop(null));
@@ -103,27 +102,22 @@ export function PinGate({ children, skip }: { children: ReactNode; skip?: boolea
   };
 
   if (launchSplashVariant !== 'b') {
-    // Standard splash (artwork untouched): the same card as the casino one (label above full-size boxes), placed in the
-    // free band between the badge and the title. The system keyboard would cover that band, so while it is open the
-    // whole screen is slid up by just enough to keep the card visible above it (the image itself is not changed).
-    // Entering all digits unlocks.
-    const cardTop = windowHeight * 0.62;
-    const shift = keyboardTop == null ? 0 : Math.max(0, cardTop + cardHeight + 12 - keyboardTop);
+    // Standard splash (artwork untouched, never moved): the card goes into the splash's own reserved band between
+    // the shield and the title, which stays above the keyboard. Entering all digits unlocks.
     return (
-      <View style={{ flex: 1, transform: [{ translateY: -shift }] }}>
-        <InitAppBackground>
+      <InitAppBackground
+        slot={
           <View
-            onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}
             style={{
-              position: 'absolute', left: 28, right: 28, top: cardTop, alignItems: 'center', gap: 5,
+              alignSelf: 'stretch', marginHorizontal: 4, alignItems: 'center', gap: 5,
               paddingVertical: 5, borderRadius: 20, borderWidth: 2, borderColor: 'rgba(255,255,255,0.55)', backgroundColor: '#1B2F85',
             }}
           >
             <Text style={{ color: error ? '#fecaca' : '#fff', fontSize: 14, fontWeight: 'bold' }}>{error ?? 'Enter your PIN'}</Text>
             <PinInput testID="pin-gate-input" value={pin} autoFocus boxHeight={36} error={!!error} onChange={onChange} onComplete={(v) => void submit(v)} />
           </View>
-        </InitAppBackground>
-      </View>
+        }
+      />
     );
   }
 

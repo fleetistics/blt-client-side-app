@@ -1,12 +1,9 @@
-import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { createContext, useContext, type ReactNode } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
 import { PoliceBadgeShapes } from '@/components/ui/police-badge';
-import { launchSplashVariant } from '@/client-side.Impl/splash/splash-variant';
-
-// Alternate artwork; same image as the native splash (android drawable-nodpi/splash_b.jpg, iOS splashB asset).
-const SPLASH_B = require('../../../assets/images/splash-b.jpg');
+import { hideSplashWhenBackgroundReady } from './splash-control';
 
 /**
  * Same artwork and layout as the native Android splash (android/.../launch_screen.xml +
@@ -15,8 +12,6 @@ const SPLASH_B = require('../../../assets/images/splash-b.jpg');
  * `slot` is shown in a reserved band between the badge and the title (e.g. a loading indicator);
  * the band exists on every screen (and in the native splash) so the artwork never shifts.
  * Children are rendered on top, centered.
- * Variant 'b' (saved setting, see splash-variant.ts) swaps all of the above for one full-screen image;
- * `slot` is then shown in the empty band between the bonus pill and the PLAY NOW button.
  */
 
 // Height of the band between badge and title; must match the Space in launch_screen.xml (dp).
@@ -75,25 +70,18 @@ function PoliceBadge() {
   );
 }
 
-export function InitAppBackground(props: { children?: ReactNode; slot?: ReactNode }) {
-  const { width, height } = useWindowDimensions();
-  if (launchSplashVariant === 'b') {
-    return (
-      <View style={styles.altRoot}>
-        {/* Explicit size: the 1080x1920 source must be scaled to the screen, never laid out at its natural size */}
-        <Image source={SPLASH_B} style={{ position: 'absolute', top: 0, left: 0, width, height }} resizeMode="cover" />
-        <View style={styles.altSlot} pointerEvents="box-none">
-          {props.slot}
-        </View>
-        <View style={styles.content}>{props.children}</View>
-      </View>
-    );
-  }
+// True below <InitBackgroundHost>: the artwork is then drawn once by the host and stays mounted for the whole
+// startup, so each step (PIN, session, settings, location...) only lays out its own slot/children on top. Re-mounting
+// the SVG artwork at every step is what used to flash an empty (black/blue) frame between the steps.
+const PersistentBackground = createContext(false);
+
+function Layout({ slot, hideArt }: { slot?: ReactNode; hideArt?: boolean }) {
+  const art = hideArt ? styles.hidden : undefined;
   return (
-    <BlueGradientBackground>
+    <>
       <View style={styles.column} pointerEvents="box-none">
         <Svg
-          style={styles.hero}
+          style={[styles.hero, art]}
           viewBox={`0 0 ${DESIGN_W} ${DESIGN_H}`}
           preserveAspectRatio="xMidYMid meet"
         >
@@ -101,36 +89,64 @@ export function InitAppBackground(props: { children?: ReactNode; slot?: ReactNod
           <PoliceBadge />
         </Svg>
         <View style={styles.slot} pointerEvents="box-none">
-          {props.slot}
+          {slot}
         </View>
-        <Text style={styles.title}>
-          {'BLUE LOCATE\nTACTICAL'}
-          <Text style={styles.trademark}>™</Text>
+        {/* Fixed font size and one line per row, like the native splash: system font scaling must not wrap it. */}
+        <View style={styles.titleBlock}>
+          <Text style={[styles.title, art]} allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+            BLUE LOCATE
+          </Text>
+          <Text style={[styles.title, art]} allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+            {'TACTICAL'}
+            <Text style={styles.trademark}>{'\u2122'}</Text>
+          </Text>
+        </View>
+        <Text style={[styles.tagline, art]} allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+          LOCATION AWARENESS. OFFICER SAFETY.
         </Text>
-        <Text style={styles.tagline}>LOCATION AWARENESS. OFFICER SAFETY.</Text>
       </View>
-      <Text style={styles.poweredBy} pointerEvents="none">
+      <Text style={[styles.poweredBy, art]} allowFontScaling={false} pointerEvents="none">
         Powered by PubSafe, Inc.
       </Text>
+    </>
+  );
+}
 
+/** Mount once at the app root: draws the artwork behind the whole app and hides the native splash when it is ready. */
+export function InitBackgroundHost({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.host}>
+      <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={hideSplashWhenBackgroundReady}>
+        <BlueGradientBackground>
+          <Layout />
+        </BlueGradientBackground>
+      </View>
+      <PersistentBackground.Provider value>{children}</PersistentBackground.Provider>
+    </View>
+  );
+}
+
+export function InitAppBackground(props: { children?: ReactNode; slot?: ReactNode }) {
+  const persistent = useContext(PersistentBackground);
+  if (persistent) {
+    return (
+      <View style={styles.host}>
+        <Layout slot={props.slot} hideArt />
+        <View style={styles.content}>{props.children}</View>
+      </View>
+    );
+  }
+  return (
+    <BlueGradientBackground>
+      <Layout slot={props.slot} />
       <View style={styles.content}>{props.children}</View>
     </BlueGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  altRoot: { flex: 1, backgroundColor: '#1a0b33', overflow: 'hidden' },
-  // Centered at ~75% of the screen height (the gap above PLAY NOW in the alternate image)
-  altSlot: {
-    position: 'absolute',
-    top: '75%',
-    marginTop: -SLOT_HEIGHT / 2,
-    height: SLOT_HEIGHT,
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
+  host: { flex: 1 },
+  hidden: { opacity: 0 },
   // Same paddings as the native splash layout
   column: {
     ...StyleSheet.absoluteFill,
@@ -141,23 +157,24 @@ const styles = StyleSheet.create({
   },
   hero: { flex: 1, width: '100%' },
   slot: { height: SLOT_HEIGHT, width: '100%', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  titleBlock: { marginTop: 16, alignSelf: 'stretch', alignItems: 'center' },
   title: {
-    marginTop: 16,
     color: '#fff',
     fontSize: 34,
     fontWeight: 'bold',
     textAlign: 'center',
-    letterSpacing: 1.4,
+    // The native iOS splash (storyboard) has no letter spacing; Android's has 0.04em / 0.3em.
+    letterSpacing: Platform.OS === 'ios' ? 0 : 1.4,
     lineHeight: 42,
   },
-  trademark: { fontSize: 12, fontWeight: 'bold' },
+  trademark: { fontSize: 34, fontWeight: 'bold' },
   tagline: {
     marginTop: 16,
     color: '#fff',
     fontSize: 12,
     fontWeight: 'bold',
     textAlign: 'center',
-    letterSpacing: 3.6,
+    letterSpacing: Platform.OS === 'ios' ? 0 : 3.6,
   },
   poweredBy: {
     position: 'absolute',
