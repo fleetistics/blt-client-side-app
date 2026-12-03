@@ -1,5 +1,6 @@
 import Bike from 'lucide-react-native/icons/bike';
 import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
+import Landmark from 'lucide-react-native/icons/landmark';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Camera from 'lucide-react-native/icons/camera';
 import CarFront from 'lucide-react-native/icons/car-front';
@@ -71,9 +72,9 @@ function iconWithClassName(icon: LucideIcon) {
   });
 }
 
-[Flag, Hash, User, Fingerprint, Crosshair, Mail, Tag, Triangle, ChevronUp, MapPin, Search, Star, TriangleAlert, Share2, Phone, CircleUser, FileText, Globe, Lock, LogOut, MessageCircle, Plus, RefreshCw, Settings, Bike, CalendarDays, Camera, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Copy, Eye, EyeOff, Footprints, Helicopter, House, ImagePlus, Map, MessageSquare, Motorbike, Navigation, Pencil, PawPrint, QrCode, Sailboat, Scooter, ShieldCheck, Tractor, Trash2, Truck, Users, VenetianMask, Video, X].forEach(
+[Flag, Hash, User, Fingerprint, Landmark, Crosshair, Mail, Tag, Triangle, ChevronUp, MapPin, Search, Star, TriangleAlert, Share2, Phone, CircleUser, FileText, Globe, Lock, LogOut, MessageCircle, Plus, RefreshCw, Settings, Bike, CalendarDays, Camera, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Copy, Eye, EyeOff, Footprints, Helicopter, House, ImagePlus, Map, MessageSquare, Motorbike, Navigation, Pencil, PawPrint, QrCode, Sailboat, Scooter, ShieldCheck, Tractor, Trash2, Truck, Users, VenetianMask, Video, X].forEach(
   iconWithClassName
 );
 
-export { Flag, Hash, User, Fingerprint, Crosshair, Mail, Tag, Triangle, ChevronUp, MapPin, Search, Star, TriangleAlert, Share2, Phone, CircleUser, FileText, Globe, Lock, LogOut, MessageCircle, Plus, RefreshCw, Settings, Bike, CalendarDays, Camera, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Copy, Eye, EyeOff, Footprints, Helicopter, House, ImagePlus, Map, MessageSquare, Motorbike, Navigation, Pencil, PawPrint, QrCode, Sailboat, Scooter, ShieldCheck, Tractor, Trash2, Truck, Users, VenetianMask, Video, X };
+export { Flag, Hash, User, Fingerprint, Landmark, Crosshair, Mail, Tag, Triangle, ChevronUp, MapPin, Search, Star, TriangleAlert, Share2, Phone, CircleUser, FileText, Globe, Lock, LogOut, MessageCircle, Plus, RefreshCw, Settings, Bike, CalendarDays, Camera, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock, Copy, Eye, EyeOff, Footprints, Helicopter, House, ImagePlus, Map, MessageSquare, Motorbike, Navigation, Pencil, PawPrint, QrCode, Sailboat, Scooter, ShieldCheck, Tractor, Trash2, Truck, Users, VenetianMask, Video, X };
 export type { LucideIcon };

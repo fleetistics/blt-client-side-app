@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Linking, Modal, ScrollView, Switch, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/app.Commons/components/controls/text';
 import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
 import {
-    CircleUser, FileText, Fingerprint, Globe, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, Users, X,
+    CircleUser, FileText, Fingerprint, Globe, Landmark, Lock, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, Users, X,
     type LucideIcon,
 } from '@/components/ui/icons';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
@@ -17,6 +17,8 @@ import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 import { MobileSessionKeyStore } from '@/client-side.Impl/userSession/MobileSessionKeyStore';
 import { GlobalNavigateReset } from '@/client-side.Impl/utils/global-navigate-app';
 import type { ScreenProps } from '@/navigator/pages-config';
+import { PIN_LENGTH, PinInput } from '@/components/ui/pin-input';
+import { getSavedSplashVariant, setSplashVariant } from '@/client-side.Impl/splash/splash-variant';
 
 type RowProps = {
     icon: LucideIcon;
@@ -42,12 +44,21 @@ function Row({ icon: Icon, title, subtitle, danger, onPress, toggle }: RowProps)
                 <Text className="font-medium" style={danger ? { color } : undefined}>{title}</Text>
                 {!!subtitle && <Text className="text-sm text-muted-foreground">{subtitle}</Text>}
             </View>
-            {toggle && <Switch value={toggle.value} disabled={toggle.disabled} onValueChange={toggle.onChange} />}
+            {/* The whole row is the touch target. If the Switch also handled taps, one tap on it would fire both its
+                onValueChange and the row's onPress, toggling twice (off -> on again, nothing saved). */}
+            {toggle && (
+                <View pointerEvents="none">
+                    <Switch value={toggle.value} disabled={toggle.disabled} />
+                </View>
+            )}
         </TouchableOpacity>
     );
 }
 
 const FEEDBACK_EMAIL = 'feedback@pubsafesos.net';
+
+// 'set' = choose a new PIN (typed twice); 'disable' = type the current PIN to turn the lock off.
+type PinDialog = { mode: 'set' | 'disable'; step: 'enter' | 'confirm'; first: string } | null;
 
 export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
     const insets = useSafeAreaInsets();
@@ -64,6 +75,85 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
     const appVersion = ClientSideInfoProvider.Info.AppVersion;
     const creatorUserId = activeFullMission?.Mission?.CreatorUserId;
     const isMissionCreator = creatorUserId != null && creatorUserId === myUser?.Id;
+
+    const [isAltSplash, setIsAltSplash] = useState(() => getSavedSplashVariant() === 'b');
+    // Covert mode needs the PIN lock (the casino screen hides the app, the PIN guards it): turning it on
+    // without a PIN first asks the user to set one, and enables the mode once the PIN is saved.
+    const [pendingCovert, setPendingCovert] = useState(false);
+    const applyCovertMode = (enabled: boolean) => {
+        setSplashVariant(enabled ? 'b' : 'a');
+        setIsAltSplash(enabled);
+    };
+    const toggleCovertMode = (enabled: boolean) => {
+        if (enabled && !isPinEnabled) {
+            setPendingCovert(true);
+            openPinDialog(true);
+            return;
+        }
+        applyCovertMode(enabled);
+    };
+
+    const [isPinEnabled, setIsPinEnabled] = useState(false);
+    const [pinDialog, setPinDialog] = useState<PinDialog>(null);
+    const [pinValue, setPinValue] = useState('');
+    const [pinError, setPinError] = useState<string | undefined>();
+    const [isPinBusy, setIsPinBusy] = useState(false);
+
+    useEffect(() => {
+        MobileSessionKeyStore.GetInstance().HasPin().then(setIsPinEnabled).catch((e) => console.warn('[SettingsPage] HasPin failed', e));
+    }, []);
+
+    const openPinDialog = (enable: boolean) => {
+        setPinValue('');
+        setPinError(undefined);
+        setPinDialog({ mode: enable ? 'set' : 'disable', step: 'enter', first: '' });
+    };
+    const closePinDialog = () => { setPinDialog(null); setPendingCovert(false); };
+
+    const submitPin = async (value: string) => {
+        if (!pinDialog || isPinBusy) return;
+        if (value.length !== PIN_LENGTH) {
+            setPinError(`Enter ${PIN_LENGTH} digits`);
+            return;
+        }
+        setIsPinBusy(true);
+        try {
+            const store = MobileSessionKeyStore.GetInstance();
+            if (pinDialog.mode === 'disable') {
+                if ((await store.GetPin()) !== value) {
+                    setPinError('Incorrect PIN');
+                    setPinValue('');
+                    return;
+                }
+                await store.SavePin(null);
+                setIsPinEnabled(false);
+                // Covert mode requires a PIN, so it goes off together with it.
+                if (isAltSplash) applyCovertMode(false);
+                closePinDialog();
+            } else if (pinDialog.step === 'enter') {
+                setPinDialog({ ...pinDialog, step: 'confirm', first: value });
+                setPinValue('');
+            } else if (value !== pinDialog.first) {
+                setPinError('PINs do not match. Start again.');
+                setPinDialog({ ...pinDialog, step: 'enter', first: '' });
+                setPinValue('');
+            } else {
+                await store.SavePin(value);
+                setIsPinEnabled(true);
+                if (pendingCovert) applyCovertMode(true);
+                closePinDialog();
+            }
+        } catch (e) {
+            console.warn('[SettingsPage] PIN change failed', e);
+            GlobalToast.ShowError('Could not change the PIN setting');
+            setPinValue('');
+        } finally {
+            setIsPinBusy(false);
+        }
+    };
+
+    const pinDialogTitle = pinDialog?.mode === 'disable' ? 'Enter your PIN to turn it off'
+        : pinDialog?.step === 'confirm' ? 'Confirm your PIN' : `Choose a ${PIN_LENGTH}-digit PIN`;
 
     const toggleBiometry = async (enabled: boolean) => {
         setIsBiometryBusy(true);
@@ -126,6 +216,10 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
                 <Row icon={CircleUser} title="Edit Profile" onPress={() => navigation.navigate('EditUserProfile')} />
                 <Row icon={Fingerprint} title="Unlock with Biometrics" subtitle="Use biometrics to unlock the app"
                     toggle={{ value: isBiometryEnabled, onChange: toggleBiometry, disabled: biometryType == null || isBiometryBusy }} />
+                <Row icon={Lock} title="Require PIN on Open" subtitle={`Ask for a ${PIN_LENGTH}-digit PIN each time the app opens`}
+                    toggle={{ value: isPinEnabled, onChange: openPinDialog, disabled: isPinBusy }} />
+                <Row icon={Landmark} title="Covert Operations Mode" subtitle={'Opens as "BLT – Big Lucky Tables" casino screen (PIN required)'}
+                    toggle={{ value: isAltSplash, onChange: toggleCovertMode }} />
                 <Row icon={Plus} title="Create Team" onPress={() => navigation.navigate('CreateMissionPage')} />
                 <Row icon={RefreshCw} title="Switch Teams" onPress={() => navigation.navigate('JoinMissionCodePage')} />
                 <Row icon={Users} title="Leave Team" onPress={onLeaveTeam} />
@@ -136,6 +230,25 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
                 <Row icon={MessageCircle} title="Send Feedback" onPress={onSendFeedback} />
             </ScrollView>
             </View>
+            <Modal visible={pinDialog !== null} transparent animationType="fade" onRequestClose={closePinDialog}>
+                <View className="flex-1 items-center justify-center bg-black/50 px-6">
+                    <View className="w-full items-center gap-4 rounded-3xl bg-white px-6 py-7">
+                        <Lock size={40} color="#1d4ed8" />
+                        <Text className="text-center text-lg font-bold text-neutral-900">{pinDialogTitle}</Text>
+                        <PinInput testID="pin-setup-input" variant="dark" autoFocus value={pinValue}
+                            onChange={(v) => { setPinValue(v); setPinError(undefined); }} />
+                        <Text className="h-4 text-xs text-red-600">{pinError ?? ''}</Text>
+                        <View className="w-full flex-row gap-3">
+                            <TouchableOpacity testID="pin-cancel" className="flex-1 items-center rounded-xl bg-neutral-200 py-3.5" activeOpacity={0.8} onPress={closePinDialog}>
+                                <Text className="font-bold text-neutral-800">Cancel</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity testID="pin-submit" disabled={isPinBusy} className="flex-1 items-center rounded-xl bg-blue-700 py-3.5" activeOpacity={0.8} onPress={() => void submitPin(pinValue)}>
+                                <Text className="font-bold text-white">{pinDialog?.mode === 'set' && pinDialog.step === 'enter' ? 'Next' : 'OK'}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
             <Modal visible={licensingOpen} transparent animationType="fade" onRequestClose={() => setLicensingOpen(false)}>
                 <View className="flex-1 items-center justify-center bg-black/50 px-6">
                     <View className="w-full items-center gap-2 rounded-3xl bg-white px-6 py-7">

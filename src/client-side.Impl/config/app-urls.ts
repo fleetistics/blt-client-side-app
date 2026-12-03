@@ -13,4 +13,8 @@ export const APP_URLS = {
   BASE_TEAM_URL,
   EMERGENCY_ALERT_URL,
   COMPLETE_EMERGENCY_ALERT_URL: EMERGENCY_ALERT_URL + '/complete',
+  /** POST - creates an alert on behalf of another user of the same company. */
+  createUserEmergencyAlertUrl: (userId: number) => BASE_USERS_URL + `/${userId}/emergency-alert`,
+  /** POST - completes the active alert of another user of the same company. */
+  completeUserEmergencyAlertUrl: (userId: number) => BASE_USERS_URL + `/${userId}/emergency-alert/complete`,
 };

@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, G, Line, Path } from 'react-native-svg';
 import { BlueGradientBackground } from '@/components/ui/blue-gradient-background';
 import { PoliceBadgeShapes } from '@/components/ui/police-badge';
+import { launchSplashVariant } from '@/client-side.Impl/splash/splash-variant';
+
+// Alternate artwork; same image as the native splash (android drawable-nodpi/splash_b.jpg, iOS splashB asset).
+const SPLASH_B = require('../../../assets/images/splash-b.jpg');
 
 /**
  * Same artwork and layout as the native Android splash (android/.../launch_screen.xml +
@@ -11,6 +15,8 @@ import { PoliceBadgeShapes } from '@/components/ui/police-badge';
  * `slot` is shown in a reserved band between the badge and the title (e.g. a loading indicator);
  * the band exists on every screen (and in the native splash) so the artwork never shifts.
  * Children are rendered on top, centered.
+ * Variant 'b' (saved setting, see splash-variant.ts) swaps all of the above for one full-screen image;
+ * `slot` is then shown in the empty band between the bonus pill and the PLAY NOW button.
  */
 
 // Height of the band between badge and title; must match the Space in launch_screen.xml (dp).
@@ -70,6 +76,19 @@ function PoliceBadge() {
 }
 
 export function InitAppBackground(props: { children?: ReactNode; slot?: ReactNode }) {
+  const { width, height } = useWindowDimensions();
+  if (launchSplashVariant === 'b') {
+    return (
+      <View style={styles.altRoot}>
+        {/* Explicit size: the 1080x1920 source must be scaled to the screen, never laid out at its natural size */}
+        <Image source={SPLASH_B} style={{ position: 'absolute', top: 0, left: 0, width, height }} resizeMode="cover" />
+        <View style={styles.altSlot} pointerEvents="box-none">
+          {props.slot}
+        </View>
+        <View style={styles.content}>{props.children}</View>
+      </View>
+    );
+  }
   return (
     <BlueGradientBackground>
       <View style={styles.column} pointerEvents="box-none">
@@ -100,6 +119,18 @@ export function InitAppBackground(props: { children?: ReactNode; slot?: ReactNod
 }
 
 const styles = StyleSheet.create({
+  altRoot: { flex: 1, backgroundColor: '#1a0b33', overflow: 'hidden' },
+  // Centered at ~75% of the screen height (the gap above PLAY NOW in the alternate image)
+  altSlot: {
+    position: 'absolute',
+    top: '75%',
+    marginTop: -SLOT_HEIGHT / 2,
+    height: SLOT_HEIGHT,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   // Same paddings as the native splash layout
   column: {
     ...StyleSheet.absoluteFill,

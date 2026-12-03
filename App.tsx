@@ -37,6 +37,7 @@ import { GlobalToastImpl } from '@/app.Commons/lib/global-toast-impl';
 import { GlobalAlertImpl } from '@/app.Commons/lib/global-alert-impl';
 import { MobileClientSideInfoProvider } from '@/client-side.Impl/userSession/MobileClientSideInfoProvider';
 import { MobileSessionKeyStore } from '@/client-side.Impl/userSession/MobileSessionKeyStore';
+import { PinGate } from '@/client-side.Impl/userSession/pin-gate';
 import { USER_SESSION_CONSTS } from '@/client-side.Impl/config/userSession-consts';
 import { setRefreshFetchFn } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { createTimerFreeFetch } from '@/client-side.Impl/network/timer-free-fetch';
@@ -91,6 +92,8 @@ function App({ e2eMockMap }: AppProps) {
         <SafeAreaProvider>
          <KeyboardProvider>
           <StatusBar barStyle={isDarkColorScheme ? 'light-content' : 'dark-content'} />
+          {/* The PIN (if enabled in Settings) is asked before the session check starts. */}
+          <PinGate skip={isE2EMode()}>
           <UserSessionProvider mockSession={isE2EMode() ? { UserId: -1, SessionId: -1, PlatformId: 1 } : undefined}>
             <UserSettingsProvider skipBlocking={isE2EMode()}>
               <LocationInitializer>
@@ -100,6 +103,7 @@ function App({ e2eMockMap }: AppProps) {
               </LocationInitializer>
             </UserSettingsProvider>
           </UserSessionProvider>
+          </PinGate>
          </KeyboardProvider>
         </SafeAreaProvider>
       </Provider>
