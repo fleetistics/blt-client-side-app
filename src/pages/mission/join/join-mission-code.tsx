@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import {
@@ -19,6 +19,12 @@ import TeamUtils from '@/app.Commons/helpers/team-utils';
 import { QrCode } from '@/components/ui/icons';
 import { PanelPage } from '@/components/ui/panel-page';
 import type { ScreenProps } from '@/navigator/pages-config';
+import { LocationService } from '@/app.Commons/services/location/location-service';
+
+import { checkSessionAsync } from '@/client-side.Commons/userSession/userSessionApi';
+import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
+import { LocationReportEnabledManager } from '@/client-side.Impl/services/location-report-enabler';
+import { MissionContextService } from '@/client-side.Commons/services/missions/missionContextService';
 
 type JoinMissionFormValues = {
   joinKey: string;
@@ -33,7 +39,6 @@ export function JoinMissionCodePage({
   const [isPending, setIsPending] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
   const isSubmittingRef = useRef(false);
-  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const form = useForm<JoinMissionFormValues>({
     defaultValues: { joinKey: route.params?.joinKey ?? '' },
@@ -49,8 +54,25 @@ export function JoinMissionCodePage({
       return;
     }
     try {
+      await LocationService.GetInstance().StopLocationReport();
+      console.log(`Stopping location report for join key: ${parsedJoinKey}`);
       await joinMissionByKey({ JoinKey: parsedJoinKey }).unwrap();
-      navigation.replace('MainMap');
+      console.log(`Attempting to join mission with join key: ${parsedJoinKey}`);
+      if (await checkSessionAsync()) {
+        console.log(`Session is valid for join key: ${parsedJoinKey}`);
+        if (UserSessionContext.CompanyId != undefined) {
+          console.log(`Company ID is available for join key: ${parsedJoinKey}`);
+          LocationReportEnabledManager.GetInstance().RestartLocationAuthAndUpdateReportStatus();
+          console.log(`Restarting location report for join key: ${parsedJoinKey}`);
+          GlobalToast.ShowSuccess(t('Joined the team'));
+          MissionContextService.Start();
+          console.log(`Mission context started for join key: ${parsedJoinKey}`);
+          navigation.replace('MainMap');
+        } else {
+          console.log(`Company ID is not available for join key: ${parsedJoinKey}`);
+          navigation.replace('FirstChoicePage');
+        }
+      }
     } catch (e) {
       const errorMsg = getErrorMessage(e, t('Could not join the mission'));
       GlobalToast.ShowError(errorMsg);
@@ -73,7 +95,9 @@ export function JoinMissionCodePage({
     setIsPending(true);
     try {
       const isValid = await form.trigger();
-      if (isValid) await doJoinKeyCheck(form.getValues().joinKey);
+      if (isValid) {
+        await doJoinKeyCheck(form.getValues().joinKey);
+      }
     } finally {
       isSubmittingRef.current = false;
       setIsPending(false);
@@ -82,13 +106,20 @@ export function JoinMissionCodePage({
 
   const joinKeyError = form.formState.errors.joinKey?.message;
 
+  // Real back navigation; falls back to FirstChoicePage when there is no history (e.g. deep link).
+  const goBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.replace('FirstChoicePage');
+  };
+
   return (
     <PanelPage
       title={t('Join Team')}
-      onBack={() => navigation.replace('FirstChoicePage')}
+      onBack={goBack}
       disabled={isPending}
       contentClassName="gap-2.5 p-4"
-      scrollRef={scrollRef}
+      // Keeps the Back / Join Team buttons below the code field above the keyboard too.
+      keyboardBottomOffset={110}
     >
       {/*
             <Text className="text-sm text-muted-foreground">
@@ -161,18 +192,19 @@ export function JoinMissionCodePage({
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              onFocus={() =>
-                setTimeout(
-                  () => scrollRef.current?.scrollToEnd({ animated: true }),
-                  300,
-                )
-              }
               autoCapitalize="characters"
               autoCorrect={false}
               placeholder={t('e.g. 38FRZVBX')}
               editable={!isPending}
+              textAlign="center"
               className="native:h-14 h-14 text-center text-2xl font-bold"
-              style={{ letterSpacing: 6 }}
+              // letterSpacing adds trailing space after the last char, shifting text/cursor;
+              // balance it with equal left padding, and skip it while empty so the caret sits centered.
+              style={
+                value
+                  ? { letterSpacing: 6, paddingLeft: 12 + 6 }
+                  : { letterSpacing: 0 }
+              }
             />
           )}
         />
@@ -188,7 +220,7 @@ export function JoinMissionCodePage({
         <Button
           variant="secondary"
           className="flex-1"
-          onPress={() => navigation.replace('FirstChoicePage')}
+          onPress={goBack}
           disabled={isPending}
         >
           <Text>{t('Back')}</Text>

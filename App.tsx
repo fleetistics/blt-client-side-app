@@ -7,6 +7,7 @@
 
 import { Platform, StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Provider } from 'react-redux';
 import { store } from './src/client-side.Commons/dataLayer/core/store';
 import { UserSessionProvider } from '@/client-side.Commons/userSession/userSessionProvider';
@@ -88,6 +89,7 @@ function App({ e2eMockMap }: AppProps) {
       <Provider store={store}>
         {isE2EMode() && <E2EMockLocation />}
         <SafeAreaProvider>
+         <KeyboardProvider>
           <StatusBar barStyle={isDarkColorScheme ? 'light-content' : 'dark-content'} />
           <UserSessionProvider mockSession={isE2EMode() ? { UserId: -1, SessionId: -1, PlatformId: 1 } : undefined}>
             <UserSettingsProvider skipBlocking={isE2EMode()}>
@@ -98,6 +100,7 @@ function App({ e2eMockMap }: AppProps) {
               </LocationInitializer>
             </UserSettingsProvider>
           </UserSessionProvider>
+         </KeyboardProvider>
         </SafeAreaProvider>
       </Provider>
     </AppErrorBoundary>

@@ -30,6 +30,9 @@ import { ShareUpdateModal } from './ShareUpdateModal';
 // Approximate heights (dp) of the marker popup, used to keep the focused marker visible above it.
 /** Zoom level at which roughly 200 m of ground spans the phone screen width. */
 const MY_LOCATION_ZOOM = 17.75;
+/** Radius (m) shown around the user when the aim button is pressed. */
+const AIM_RADIUS_M = 1000;
+const METERS_PER_DEGREE = 111320;
 const POPUP_HEIGHT_DP = 300;
 const POPUP_HEIGHT_REDUCED_DP = 210;
 const FIT_PADDING = { top: 90, bottom: 90, left: 40, right: 40 };
@@ -200,7 +203,12 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
             GlobalToast.ShowError('Your location is not available yet.');
             return;
         }
-        mapRef.current?.animateCamera({ center: { latitude: latestLocation.Lat, longitude: latestLocation.Lng }, zoom: MY_LOCATION_ZOOM }, { duration: 400 });
+        // A square region 2 km across: the narrower screen dimension (width in portrait) then shows a 1 km radius around the user.
+        mapRef.current?.animateToRegion({
+            latitude: latestLocation.Lat, longitude: latestLocation.Lng,
+            latitudeDelta: AIM_RADIUS_M * 2 / METERS_PER_DEGREE,
+            longitudeDelta: AIM_RADIUS_M * 2 / (METERS_PER_DEGREE * Math.max(Math.cos((latestLocation.Lat * Math.PI) / 180), 0.01)),
+        }, 400);
     };
 
     const fitToTeam = () => {
@@ -211,17 +219,23 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
         if (coords.length > 0) mapRef.current?.fitToCoordinates(coords, { edgePadding: FIT_PADDING });
     };
 
-    // Center the map once on the first available location
+    // Initial camera, once: fit the current user and all team members when team locations are already known,
+    // otherwise center on the user (the effect below then fits the team once its positions arrive).
     useEffect(() => {
         if (wasCenteredOnceRef.current || !isMapReady) return;
         if (latestLocation?.Lat == null || latestLocation?.Lng == null) return;
+        wasCenteredOnceRef.current = true;
+        if (teamMapItems.length > 0 && route.params?.userId == null) {
+            wasFittedOnceRef.current = true;
+            fitToTeam();
+            return;
+        }
         console.log(`[MAP] animateCamera to ${latestLocation.Lat},${latestLocation.Lng} zoom 15`);
         mapRef.current?.animateCamera({
             center: { latitude: latestLocation.Lat, longitude: latestLocation.Lng },
             zoom: 15,
         });
-        wasCenteredOnceRef.current = true;
-    }, [latestLocation, isMapReady]);
+    }, [latestLocation, isMapReady, mapItems]);
 
     // Fit all members into view once, when the team's positions first arrive (skipped when a user is to be focused).
     useEffect(() => {
