@@ -4,7 +4,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Text } from '@/app.Commons/components/controls/text';
 import { PanelPage } from '@/components/ui/panel-page';
 import {
-    CircleUser, FileText, Fingerprint, Globe, Landmark, Lock, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, Users,
+    CircleUser, FileText, Fingerprint, Globe, Lock, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, Users,
     type LucideIcon,
 } from '@/components/ui/icons';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
@@ -18,7 +18,6 @@ import { MobileSessionKeyStore } from '@/client-side.Impl/userSession/MobileSess
 import { GlobalNavigateReset } from '@/client-side.Impl/utils/global-navigate-app';
 import type { ScreenProps } from '@/navigator/pages-config';
 import { PIN_LENGTH, PinInput } from '@/components/ui/pin-input';
-import { getSavedSplashVariant, setSplashVariant } from '@/client-side.Impl/splash/splash-variant';
 
 type RowProps = {
     icon: LucideIcon;
@@ -75,23 +74,6 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
     const creatorUserId = activeFullMission?.Mission?.CreatorUserId;
     const isMissionCreator = creatorUserId != null && creatorUserId === myUser?.Id;
 
-    const [isAltSplash, setIsAltSplash] = useState(() => getSavedSplashVariant() === 'b');
-    // Covert mode needs the PIN lock (the casino screen hides the app, the PIN guards it): turning it on
-    // without a PIN first asks the user to set one, and enables the mode once the PIN is saved.
-    const [pendingCovert, setPendingCovert] = useState(false);
-    const applyCovertMode = (enabled: boolean) => {
-        setSplashVariant(enabled ? 'b' : 'a');
-        setIsAltSplash(enabled);
-    };
-    const toggleCovertMode = (enabled: boolean) => {
-        if (enabled && !isPinEnabled) {
-            setPendingCovert(true);
-            openPinDialog(true);
-            return;
-        }
-        applyCovertMode(enabled);
-    };
-
     const [isPinEnabled, setIsPinEnabled] = useState(false);
     const [pinDialog, setPinDialog] = useState<PinDialog>(null);
     const [pinValue, setPinValue] = useState('');
@@ -107,7 +89,7 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
         setPinError(undefined);
         setPinDialog({ mode: enable ? 'set' : 'disable', step: 'enter', first: '' });
     };
-    const closePinDialog = () => { setPinDialog(null); setPendingCovert(false); };
+    const closePinDialog = () => setPinDialog(null);
 
     const submitPin = async (value: string) => {
         if (!pinDialog || isPinBusy) return;
@@ -126,8 +108,6 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
                 }
                 await store.SavePin(null);
                 setIsPinEnabled(false);
-                // Covert mode requires a PIN, so it goes off together with it.
-                if (isAltSplash) applyCovertMode(false);
                 closePinDialog();
             } else if (pinDialog.step === 'enter') {
                 setPinDialog({ ...pinDialog, step: 'confirm', first: value });
@@ -139,7 +119,6 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
             } else {
                 await store.SavePin(value);
                 setIsPinEnabled(true);
-                if (pendingCovert) applyCovertMode(true);
                 closePinDialog();
             }
         } catch (e) {
@@ -212,8 +191,6 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
                 toggle={{ value: isBiometryEnabled, onChange: toggleBiometry, disabled: biometryType == null || isBiometryBusy }} />
             <Row icon={Lock} title="Require PIN on Open" subtitle={`Ask for a ${PIN_LENGTH}-digit PIN each time the app opens`}
                 toggle={{ value: isPinEnabled, onChange: openPinDialog, disabled: isPinBusy }} />
-            <Row icon={Landmark} title="Covert Operations Mode" subtitle={'Opens as "BLT – Big Lucky Tables" casino screen (PIN required)'}
-                toggle={{ value: isAltSplash, onChange: toggleCovertMode }} />
             <Row icon={Plus} title="Create Team" onPress={() => navigation.navigate('CreateMissionPage')} />
             <Row icon={RefreshCw} title="Switch Teams" onPress={() => navigation.navigate('JoinMissionCodePage')} />
             <Row icon={Users} title="Leave Team" onPress={onLeaveTeam} />

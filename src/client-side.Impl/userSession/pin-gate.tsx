@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Keyboard, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { InitAppBackground } from '@/client-side.Impl/bootstrap/init-app-background';
 import { InitWaiter } from '@/client-side.Impl/bootstrap/init-waiter';
-import { launchSplashVariant } from '@/client-side.Impl/splash/splash-variant';
 import { PIN_LENGTH, PinInput } from '@/components/ui/pin-input';
 import { MobileSessionKeyStore } from './MobileSessionKeyStore';
 
@@ -22,14 +21,6 @@ export function PinGate({ children, skip }: { children: ReactNode; skip?: boolea
   const [busy, setBusy] = useState(false);
   // A keychain read failure must not lock the user out forever: show it and let them retry.
   const [loadError, setLoadError] = useState(false);
-  // Top edge of the keyboard (screen y), so the covert-mode card can sit right above it on any device.
-  const { height: windowHeight } = useWindowDimensions();
-  const [keyboardTop, setKeyboardTop] = useState<number | null>(null);
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', (e) => setKeyboardTop(e.endCoordinates.screenY));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardTop(null));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
 
   const load = useCallback(async () => {
     setLoadError(false);
@@ -101,42 +92,21 @@ export function PinGate({ children, skip }: { children: ReactNode; skip?: boolea
     setError(undefined);
   };
 
-  if (launchSplashVariant !== 'b') {
-    // Standard splash (artwork untouched, never moved): the card goes into the splash's own reserved band between
-    // the shield and the title, which stays above the keyboard. Entering all digits unlocks.
-    return (
-      <InitAppBackground
-        slot={
-          <View
-            style={{
-              alignSelf: 'stretch', marginHorizontal: 4, alignItems: 'center', gap: 5,
-              paddingVertical: 5, borderRadius: 20, borderWidth: 2, borderColor: 'rgba(255,255,255,0.55)', backgroundColor: '#1B2F85',
-            }}
-          >
-            <Text style={{ color: error ? '#fecaca' : '#fff', fontSize: 14, fontWeight: 'bold' }}>{error ?? 'Enter your PIN'}</Text>
-            <PinInput testID="pin-gate-input" value={pin} autoFocus boxHeight={36} error={!!error} onChange={onChange} onComplete={(v) => void submit(v)} />
-          </View>
-        }
-      />
-    );
-  }
-
-  // Covert splash: a "VIP code" card in the casino screen's colors, right above the keyboard.
-  const kbTop = keyboardTop ?? windowHeight * 0.64;
+  // The card goes into the splash's own reserved band between the shield and the title, which stays above the
+  // keyboard; the artwork is never moved. Entering all digits unlocks.
   return (
-    <InitAppBackground>
-      <View
-        style={{
-          position: 'absolute', left: 28, right: 28, alignItems: 'center', gap: 8,
-          bottom: windowHeight - kbTop + 12,
-          paddingVertical: 10, borderRadius: 20, borderWidth: 2, borderColor: '#F5B50F', backgroundColor: '#1b0d36',
-        }}
-      >
-        <Text style={{ color: error ? '#fecaca' : '#F5B50F', fontSize: 13, fontWeight: 'bold', letterSpacing: 2 }}>
-          {error ? (error === 'Incorrect PIN' ? 'INVALID CODE' : error.toUpperCase()) : 'ENTER VIP CODE'}
-        </Text>
-        <PinInput testID="pin-gate-input" value={pin} autoFocus accentColor="#F5B50F" onChange={onChange} onComplete={(v) => void submit(v)} />
-      </View>
-    </InitAppBackground>
+    <InitAppBackground
+      slot={
+        <View
+          style={{
+            alignSelf: 'stretch', marginHorizontal: 4, alignItems: 'center', gap: 5,
+            paddingVertical: 5, borderRadius: 20, borderWidth: 2, borderColor: 'rgba(255,255,255,0.55)', backgroundColor: '#1B2F85',
+          }}
+        >
+          <Text style={{ color: error ? '#fecaca' : '#fff', fontSize: 14, fontWeight: 'bold' }}>{error ?? 'Enter your PIN'}</Text>
+          <PinInput testID="pin-gate-input" value={pin} autoFocus boxHeight={36} error={!!error} onChange={onChange} onComplete={(v) => void submit(v)} />
+        </View>
+      }
+    />
   );
 }
