@@ -1,19 +1,23 @@
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
-import { RouteProp, useRoute } from '@react-navigation/native';
+import { NavigationContext, NavigationRouteContext, type RouteProp } from '@react-navigation/native';
 import { Alert as StatusAlert, AlertDescription } from '@/app.Commons/components/controls/alert';
 import { Label } from '@/app.Commons/components/controls/label';
 import { Input } from '@/app.Commons/components/controls/input';
 import { SubmitButton } from '@/app.Commons/components/form/submit-button';
 import { Text } from '@/app.Commons/components/controls/text';
+import { PanelPage } from '@/components/ui/panel-page';
 import { submitIssueReport } from '@/app.Commons/services/logging/logUploadService';
 import type { NavigatorPages } from '@/navigator/pages-config';
 
 export function ReportIssuePage() {
   const keyboardPadding = useKeyboardScrollPadding();
-  const route = useRoute<RouteProp<NavigatorPages, 'ReportIssuePage'>>();
-  const issueContext = route.params?.issueContext;
+  // Read through the contexts, not useRoute/useNavigation: AppErrorBoundary renders this page outside
+  // the NavigationContainer, where those hooks throw.
+  const navigation = useContext(NavigationContext);
+  const route = useContext(NavigationRouteContext) as RouteProp<NavigatorPages, 'ReportIssuePage'> | undefined;
+  const issueContext = route?.params?.issueContext;
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<'success' | 'error' | undefined>(undefined);
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
@@ -40,6 +44,64 @@ export function ReportIssuePage() {
     }
   };
 
+  const body = (
+    <>
+      <Text className="text-sm text-muted-foreground">
+        Your description is sent to support together with this device's app logs.
+      </Text>
+
+      {issueContext ? (
+        <View className="gap-1.5">
+          <Label nativeID="issueContextLabel">Details</Label>
+          <View
+            aria-labelledby="issueContextLabel"
+            className="rounded-md border border-input bg-muted px-3 py-2"
+          >
+            <Text className="text-sm text-muted-foreground">{issueContext}</Text>
+          </View>
+        </View>
+      ) : null}
+
+      <View className="gap-1.5">
+        <Label nativeID="issueDescription">Describe the issue</Label>
+        <Input
+          aria-labelledby="issueDescription"
+          value={description}
+          onChangeText={setDescription}
+          multiline
+          numberOfLines={6}
+          textAlignVertical="top"
+          className="h-32"
+          editable={!isSubmitting}
+        />
+      </View>
+
+      {status === 'success' && (
+        <StatusAlert>
+          <AlertDescription>Thanks — your report and logs were sent.</AlertDescription>
+        </StatusAlert>
+      )}
+      {status === 'error' && (
+        <StatusAlert variant="destructive">
+          <AlertDescription>Failed to send report{errorMessage ? `: ${errorMessage}` : ''}</AlertDescription>
+        </StatusAlert>
+      )}
+
+      <SubmitButton onPress={onReport} isSubmitting={isSubmitting} disabled={isSubmitting || !description.trim()}>
+        <Text>Send</Text>
+      </SubmitButton>
+    </>
+  );
+
+  // Opened from a screen (Settings, an error alert): the stack has no header, so give it a close button.
+  if (navigation?.canGoBack()) {
+    return (
+      <PanelPage title="Report a Problem" onBack={() => navigation.goBack()} disabled={isSubmitting}>
+        {body}
+      </PanelPage>
+    );
+  }
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
@@ -48,47 +110,7 @@ export function ReportIssuePage() {
     >
       <ScrollView contentContainerStyle={{ paddingBottom: keyboardPadding }} className="flex-1 bg-background" contentContainerClassName="gap-4 p-4">
         <Text className="text-lg font-medium">Report an Issue</Text>
-
-        {issueContext ? (
-          <View className="gap-1.5">
-            <Label nativeID="issueContextLabel">Details</Label>
-            <View
-              aria-labelledby="issueContextLabel"
-              className="rounded-md border border-input bg-muted px-3 py-2"
-            >
-              <Text className="text-sm text-muted-foreground">{issueContext}</Text>
-            </View>
-          </View>
-        ) : null}
-
-        <View className="gap-1.5">
-          <Label nativeID="issueDescription">Describe the issue</Label>
-          <Input
-            aria-labelledby="issueDescription"
-            value={description}
-            onChangeText={setDescription}
-            multiline
-            numberOfLines={6}
-            textAlignVertical="top"
-            className="h-32"
-            editable={!isSubmitting}
-          />
-        </View>
-
-        {status === 'success' && (
-          <StatusAlert>
-            <AlertDescription>Thanks — your report was sent.</AlertDescription>
-          </StatusAlert>
-        )}
-        {status === 'error' && (
-          <StatusAlert variant="destructive">
-            <AlertDescription>Failed to send report{errorMessage ? `: ${errorMessage}` : ''}</AlertDescription>
-          </StatusAlert>
-        )}
-
-        <SubmitButton onPress={onReport} isSubmitting={isSubmitting} disabled={isSubmitting || !description.trim()}>
-          <Text>Report</Text>
-        </SubmitButton>
+        {body}
       </ScrollView>
     </KeyboardAvoidingView>
   );

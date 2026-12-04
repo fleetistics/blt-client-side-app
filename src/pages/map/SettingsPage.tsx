@@ -4,7 +4,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Text } from '@/app.Commons/components/controls/text';
 import { PanelPage } from '@/components/ui/panel-page';
 import {
-    CircleUser, FileText, Fingerprint, Globe, Lock, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, Users,
+    CircleUser, FileText, Fingerprint, Globe, Lock, MessageCircle, Plus, RefreshCw, ShieldCheck, Trash2, TriangleAlert, Users,
     type LucideIcon,
 } from '@/components/ui/icons';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
@@ -195,9 +195,13 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
             <Row icon={RefreshCw} title="Switch Teams" onPress={() => navigation.navigate('JoinMissionCodePage')} />
             <Row icon={Users} title="Leave Team" onPress={onLeaveTeam} />
             {isMissionCreator && <Row icon={Trash2} title="Cancel Team" danger onPress={onCancelTeam} />}
-            <Row icon={Globe} title="Get Free Team Manager Account"
+            <Row icon={Globe} title="Manage a Team Online"
                 onPress={() => Linking.openURL('https://pubsafe.net/organization').catch(() => Alert.alert('Error', 'Could not open the browser.'))} />
             <Row icon={FileText} title="Licensing" onPress={() => setLicensingOpen(true)} />
+            {/* Feedback is a plain mailto: link, which can't carry attachments; logs go through the
+                report page, which uploads them to the server (/api/client-log-pack). */}
+            <Row icon={TriangleAlert} title="Report a Problem" subtitle="Sends app logs to support"
+                onPress={() => navigation.navigate('ReportIssuePage')} />
             <Row icon={MessageCircle} title="Send Feedback" onPress={onSendFeedback} />
             {/* The number pad has no return key, so the dialog (with its OK button) must stay above the keyboard:
                 KeyboardAvoidingView pads the bottom by the keyboard height and the centered dialog moves up.
