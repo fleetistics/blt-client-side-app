@@ -43,17 +43,36 @@ export function MainRouter() {
             theme={NAV_THEME[colorScheme]}
             ref={navigationRef}
             linking={linking}
+            onReady={() => {
+                console.log(`[Router] ready, initialRoute=${initialRouteName}, current=${navigationRef.getCurrentRoute()?.name ?? '(none)'}`);
+            }}
             onStateChange={(state) => {
                 let currentRouteName = state?.routes[state.index]?.name;
+                let stack = state?.routes.map(r => r.name).join(' > ') ?? '(empty)';
                 if (currentRouteName != null && currentRouteName !== previousRouteName.current) {
-                    let logMsg = `Navigated: ${previousRouteName.current ?? '(none)'} -> ${currentRouteName}`;
+                    let logMsg = `[Router] Navigated: ${previousRouteName.current ?? '(none)'} -> ${currentRouteName} | stack: ${stack}`;
                     console.log(logMsg);
                     previousRouteName.current = currentRouteName;
+                } else {
+                    console.log(`[Router] state changed, current=${currentRouteName ?? '(none)'} | stack: ${stack}`);
                 }
+            }}
+            onUnhandledAction={(action) => {
+                console.warn(`[Router] unhandled action: ${action.type} ${JSON.stringify(action.payload ?? {})}`);
             }}
         >
             <View style={{ flex: 1 }}>
-                <Stack.Navigator id="MainStack" initialRouteName={initialRouteName} screenOptions={{ animation: 'slide_from_right', headerShown: false, gestureEnabled: true }}  >
+                <Stack.Navigator
+                    id="MainStack"
+                    initialRouteName={initialRouteName}
+                    screenOptions={{ animation: 'slide_from_right', headerShown: false, gestureEnabled: true }}
+                    screenListeners={({ route }) => ({
+                        focus: () => console.log(`[Router] screen focus: ${route.name}`),
+                        blur: () => console.log(`[Router] screen blur: ${route.name}`),
+                        transitionStart: (e) => console.log(`[Router] transition start: ${route.name} (closing=${e.data?.closing})`),
+                        transitionEnd: (e) => console.log(`[Router] transition end: ${route.name} (closing=${e.data?.closing})`),
+                    })}
+                >
                     {
                         pages.map(item => {
                             return <Stack.Screen key={item.name!} name={item.name!} component={item.component!} options={item.options} initialParams={item.initialParams} />

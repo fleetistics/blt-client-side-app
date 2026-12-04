@@ -32,7 +32,10 @@ export function GetStartedPage({ navigation }: ScreenProps<'GetStartedPage'>) {
               {p}
             </Text>
           ))}
-          <Button className="mt-2 h-12 w-full rounded-xl" onPress={() => navigation.navigate('FirstChoicePage')}>
+          <Button className="mt-2 h-12 w-full rounded-xl" onPress={() => {
+            console.log('[GetStarted] Get Started pressed -> FirstChoicePage');
+            navigation.navigate('FirstChoicePage');
+          }}>
             <Text className="text-base font-bold">Get Started</Text>
           </Button>
         </View>
