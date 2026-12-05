@@ -1,5 +1,5 @@
 import { useContext, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, ScrollView, View } from 'react-native';
 import { useKeyboardScrollPadding } from '@/app.Commons/helpers/use-keyboard-scroll-padding';
 import { NavigationContext, NavigationRouteContext, type RouteProp } from '@react-navigation/native';
 import { Alert as StatusAlert, AlertDescription } from '@/app.Commons/components/controls/alert';
@@ -9,6 +9,8 @@ import { SubmitButton } from '@/app.Commons/components/form/submit-button';
 import { Text } from '@/app.Commons/components/controls/text';
 import { PanelPage } from '@/components/ui/panel-page';
 import { submitIssueReport } from '@/app.Commons/services/logging/logUploadService';
+import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
+import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import type { NavigatorPages } from '@/navigator/pages-config';
 
 export function ReportIssuePage() {
@@ -31,9 +33,17 @@ export function ReportIssuePage() {
     setStatus(undefined);
     setErrorMessage(undefined);
     try {
-      await submitIssueReport(description, issueContext);
-      setStatus('success');
+      const logId = await submitIssueReport(description, issueContext);
+      GlobalToast.ShowSuccess('Logs were successfully sent');
+      const subject = `Report a problem from ${APP_CONFIG.APP_NAME}`;
+      const text = `${description.trim()}
+
+Report Log Id: ${logId ?? 'unknown'}`;
+      const mailUrl = `mailto:${APP_CONFIG.SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
       setDescription('');
+      if (navigation?.canGoBack()) navigation.goBack();
+      else setStatus('success');
+      Linking.openURL(mailUrl).catch((err) => console.warn('ReportIssuePage::mailto failed', err));
     } catch (err) {
       console.error('ReportIssuePage::onReport failed', err);
       setStatus('error');
@@ -71,7 +81,7 @@ export function ReportIssuePage() {
           multiline
           numberOfLines={6}
           textAlignVertical="top"
-          className="h-32"
+          className="h-40 native:h-40 py-2 native:py-2"
           editable={!isSubmitting}
         />
       </View>

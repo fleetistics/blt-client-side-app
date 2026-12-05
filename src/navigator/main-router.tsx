@@ -27,7 +27,7 @@ export function MainRouter() {
     const { colorScheme } = useColorScheme();
     // Evaluated once on start: a user with a company goes straight to the main page.
     const initialRouteName = React.useRef<keyof NavigatorPages>(
-        UserSessionContext.CompanyId != undefined ? 'MainMap' : 'GetStartedPage'
+        UserSessionContext.HasCompany ? 'MainMap' : 'GetStartedPage'
     ).current;
 
     React.useEffect(() => {

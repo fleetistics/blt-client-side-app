@@ -24,7 +24,7 @@ export class LocationReportEnabledManager implements IPrivateModeChangeListener 
     private constructor() {}
 
     protected shouldDeviceReportLocation(): boolean {
-        return !this.mIsPrivateMode && UserSessionContext.CompanyId != undefined;
+        return !this.mIsPrivateMode && UserSessionContext.HasCompany;
         //return !this.mIsPrivateMode && (this.mIsReportEnabled || StaticAppSettings.getBoolAppSettings(AppUserSettingsEnum.doReportLocationWithoutCompany, false) );
     }
 

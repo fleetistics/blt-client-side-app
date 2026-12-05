@@ -191,7 +191,7 @@ export function MissionSettingsPage({
         editable={fieldsEditable}
       />
 
-      <Controller
+      {/* <Controller
         control={control}
         name="MissionDetails.RequirePhotoId"
         render={({ field }) => (
@@ -210,7 +210,7 @@ export function MissionSettingsPage({
             </Text>
           </Pressable>
         )}
-      />
+      /> */}
     </PanelPage>
   );
 }

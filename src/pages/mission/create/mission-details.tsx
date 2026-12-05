@@ -24,9 +24,9 @@ import { SubmitButton } from '@/app.Commons/components/form/submit-button';
 import { MediaSelector } from '@/app.Commons/components/image/media-selector';
 import { DateTimeField } from '@/app.Commons/components/form/date-time-field';
 import { SelectField } from '@/app.Commons/components/form/select-field';
-import { PhoneField } from '@/app.Commons/components/form/phone-field';
 import {
   useGetCreatingMissionQuery,
+  useLazyGetActiveMissionQuery,
   usePatchCreatingMissionMutation,
   useStartMissionMutation,
 } from '@/client-side.Commons/dataLayer/api/company/missionApi';
@@ -68,6 +68,7 @@ export function MissionDetailsPage({
   const creatingMission = useGetCreatingMissionQuery();
   const [patchCreatingMission] = usePatchCreatingMissionMutation();
   const [startMissionMutation] = useStartMissionMutation();
+  const [fetchActiveMission] = useLazyGetActiveMissionQuery();
 
   const isSubmittingRef = useRef(false);
   const formInitializedRef = useRef(false);
@@ -129,12 +130,17 @@ export function MissionDetailsPage({
       await LocationService.GetInstance().StopLocationReport();
       await startMissionMutation(missionId).unwrap();
       if (await checkSessionAsync()) {
-        if (UserSessionContext.CompanyId != undefined) {
+        if (UserSessionContext.HasCompany) {
+          // Force-refresh the cached active mission so useGetActiveMissionQuery subscribers see the started mission.
+          await fetchActiveMission(undefined, false);
           LocationReportEnabledManager.GetInstance().RestartLocationAuthAndUpdateReportStatus();
           GlobalToast.ShowSuccess(t('Team started'));
           MissionContextService.Start();
           navigation.replace('MainMap');
-        } else navigation.replace('FirstChoicePage');
+        } else {
+          console.warn('[MissionDetailsPage] CompanyId is undefined');
+          navigation.replace('FirstChoicePage');
+        }
       }
     } catch (error) {
       console.error('[MissionDetailsPage] startMission failed', error);
@@ -391,7 +397,7 @@ export function MissionDetailsPage({
           icon={User}
           editable={fieldsEditable}
         />
-        <PhoneField
+        <ControlField
           control={control}
           name="MissionDetails.TeamLeadPhone"
           label={t('Phone')}

@@ -55,12 +55,13 @@ export function JoinMissionCodePage({
     }
     try {
       await LocationService.GetInstance().StopLocationReport();
+      MissionContextService.Stop();
       console.log(`Stopping location report for join key: ${parsedJoinKey}`);
       await joinMissionByKey({ JoinKey: parsedJoinKey }).unwrap();
       console.log(`Attempting to join mission with join key: ${parsedJoinKey}`);
       if (await checkSessionAsync()) {
         console.log(`Session is valid for join key: ${parsedJoinKey}`);
-        if (UserSessionContext.CompanyId != undefined) {
+        if (UserSessionContext.HasCompany) {
           console.log(`Company ID is available for join key: ${parsedJoinKey}`);
           LocationReportEnabledManager.GetInstance().RestartLocationAuthAndUpdateReportStatus();
           console.log(`Restarting location report for join key: ${parsedJoinKey}`);
@@ -69,7 +70,7 @@ export function JoinMissionCodePage({
           console.log(`Mission context started for join key: ${parsedJoinKey}`);
           navigation.replace('MainMap');
         } else {
-          console.log(`Company ID is not available for join key: ${parsedJoinKey}`);
+          console.warn(`[JoinMissionCodePage]  CompanyId is undefined`);
           navigation.replace('FirstChoicePage');
         }
       }
