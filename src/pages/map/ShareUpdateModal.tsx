@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/app.Commons/components/controls/text';
 import { Input } from '@/app.Commons/components/controls/input';
 import { useSendMessage } from '@/client-side.Commons/dataLayer/api/other/missionMessageApi';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 const MAX_LENGTH = 300;
 
@@ -29,8 +30,8 @@ export function ShareUpdateModal({ visible, onClose, toUser }: ShareUpdateModalP
             await sendMessage({ Message: text.trim(), ToUserId: toUser?.id }).unwrap();
             setText('');
             onClose();
-        } catch {
-            Alert.alert('Error', 'Failed to share the update. Please try again.');
+        } catch (e) {
+            ShowApiErrorAlert(e, 'Update not shared', 'Failed to share the update. Please try again.');
         }
     };
 

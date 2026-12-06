@@ -16,7 +16,6 @@ import { useColorScheme } from '@/uiColorScheme/useColorScheme';
 import { useEffect } from 'react';
 import { InitBackgroundHost } from '@/client-side.Impl/bootstrap/init-app-background';
 import { hideSplashOnce } from '@/client-side.Impl/bootstrap/splash-control';
-import { InitAppStateListener } from '@/app.Commons/services/app-state-context';
 import { MediaUploadService } from '@/app.Commons/services/media-uploader/mediaUploadService';
 import { TeamContextService } from '@/app.Commons/services/team/teamContextService';
 import { initLogger } from '@/app.Commons/services/logging/logger';
@@ -43,11 +42,15 @@ import { USER_SESSION_CONSTS } from '@/client-side.Impl/config/userSession-const
 import { setRefreshFetchFn } from '@/client-side.Commons/dataLayer/core/apiSlice';
 import { createTimerFreeFetch } from '@/client-side.Impl/network/timer-free-fetch';
 import { InitAppBackground } from '@/client-side.Impl/bootstrap/init-app-background';
+import { AppStateContext } from '@/client-side.Commons/services/missions/app-state-context';
+import { AppStateContextImpl } from '@/app.Commons/services/app-state-context-impl';
 
 
 // Registered at module load (not in an effect) so child components can use them from their first mount.
 GlobalToast.SetInstance(new GlobalToastImpl());
 GlobalAlert.SetInstance(new GlobalAlertImpl());
+var appStateContext = new AppStateContextImpl();
+AppStateContext.SetInstance(appStateContext);
 
 // The token refresh must complete while backgrounded (location uploads need it); RN's fetch can't (see timer-free-fetch.ts).
 setRefreshFetchFn(createTimerFreeFetch(10000));
@@ -69,7 +72,7 @@ function App({ e2eMockMap }: AppProps) {
     initLogger();
     void initCrashReporting();
     console.log('Start App');
-    InitAppStateListener();
+    appStateContext.InitAppStateListener();
     MediaUploadService.Create();
     TeamContextService.Create();
     // Offline-first mutation queue: gives it its platform. What was queued before the app last

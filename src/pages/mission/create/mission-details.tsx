@@ -40,7 +40,6 @@ import type {
 import type { EditCreatingMission } from '@/pages/mission/create/create-mission';
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
 import { checkSessionAsync } from '@/client-side.Commons/userSession/userSessionApi';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { BuildFormPatchValue } from '@/client-side.Commons/helpers/form-helper';
 import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
@@ -49,6 +48,7 @@ import { LocationReportEnabledManager } from '@/client-side.Impl/services/locati
 import { LocationService } from '@/app.Commons/services/location/location-service';
 import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
 import { MissionContextService } from '@/client-side.Commons/services/missions/missionContextService';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 const LABEL = 'native:text-sm font-bold';
 const SEX_OPTIONS = ['Male', 'Female', 'Other', 'Unknown'] as const;
@@ -94,9 +94,10 @@ export function MissionDetailsPage({
   useEffect(() => {
     if (!hasLoadError || loadErrorShownRef.current) return;
     loadErrorShownRef.current = true;
-    GlobalAlert.ShowError(
-      getErrorMessage(creatingMission.error),
+    ShowApiErrorAlert(
+      creatingMission.error,
       t('Could not load the mission data'),
+      t('Please try again.'),
       undefined,
       () => navigation.replace('FirstChoicePage'),
     );
@@ -144,9 +145,10 @@ export function MissionDetailsPage({
       }
     } catch (error) {
       console.error('[MissionDetailsPage] startMission failed', error);
-      GlobalAlert.ShowError(
-        getErrorMessage(error),
+      ShowApiErrorAlert(
+        error,
         t('Could not start the team'),
+        t('Please try again.'),
       );
       navigation.replace('FirstChoicePage');
     }
@@ -182,9 +184,10 @@ export function MissionDetailsPage({
       console.warn(`MissionDetailsPage::onSubmit failed`, e);
       // unwrap() rejects with the RTK error, whose body carries the server's description of what
       // went wrong (validation message, ProblemDetails detail...) - show that, not a generic text.
-      GlobalAlert.ShowError(
-        getErrorMessage(e, t('Unknown error')),
+      ShowApiErrorAlert(
+        e,
         t('Could not start the team'),
+        t('Please try again.'),
       );
     } finally {
       isSubmittingRef.current = false;

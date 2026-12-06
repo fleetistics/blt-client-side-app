@@ -38,12 +38,12 @@ import type {
 } from '@/client-side.Commons/dataLayer/open-api';
 import type { EditCreatingMission } from '@/pages/mission/create/create-mission';
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { BuildFormPatchValue } from '@/client-side.Commons/helpers/form-helper';
 import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
 import type { ScreenProps } from '@/navigator/pages-config';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 const LABEL = 'native:text-sm font-bold';
 const SEX_OPTIONS = ['Male', 'Female', 'Other', 'Unknown'] as const;
@@ -87,9 +87,10 @@ export function EditMissionDetailsPage({
   useEffect(() => {
     if (!hasLoadError || guardShownRef.current) return;
     guardShownRef.current = true;
-    GlobalAlert.ShowError(
-      getErrorMessage(activeMission.error),
+    ShowApiErrorAlert(
+      activeMission.error,
       t('Could not load the mission data'),
+      t('Please try again.'),
       undefined,
       () => navigation.goBack(),
     );
@@ -147,9 +148,10 @@ export function EditMissionDetailsPage({
       navigation.goBack();
     } catch (e) {
       console.warn(`EditMissionDetailsPage::onSubmit failed`, e);
-      GlobalAlert.ShowError(
-        getErrorMessage(e, t('Unknown error')),
+      ShowApiErrorAlert(
+        e,
         t('Could not save the team brief'),
+        t('Please try again.'),
       );
     } finally {
       isSubmittingRef.current = false;

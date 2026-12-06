@@ -17,8 +17,6 @@ import {
   useGetMyUser,
   usePatchUser,
 } from '@/client-side.Commons/dataLayer/api/user/myUserApi';
-import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import {
   EditUser,
   EditUserGroupKey,
@@ -27,6 +25,7 @@ import {
 import { BuildFormPatchValue } from '@/client-side.Commons/helpers/form-helper';
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 export function JoinMissionYourInfoPage({
   navigation,
@@ -56,9 +55,10 @@ export function JoinMissionYourInfoPage({
   useEffect(() => {
     if (!loadError || loadErrorShownRef.current) return;
     loadErrorShownRef.current = true;
-    GlobalAlert.ShowError(
-      getErrorMessage(loadError),
+    ShowApiErrorAlert(
+      loadError,
       t('Could not load your information'),
+      t('Please try again.'),
       undefined,
       () => navigation.replace('FirstChoicePage'),
     );
@@ -87,9 +87,10 @@ export function JoinMissionYourInfoPage({
       navigation.navigate('JoinMissionCodePage');
     } catch (e) {
       console.warn(`JoinMissionYourInfoPage::onSubmit failed`, e);
-      GlobalAlert.ShowError(
-        getErrorMessage(e, t('Unknown error')),
+      ShowApiErrorAlert(
+        e,
         t('Could not update your information'),
+        t('Please try again.'),
       );
     } finally {
       isSubmittingRef.current = false;

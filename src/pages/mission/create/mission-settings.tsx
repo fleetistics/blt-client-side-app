@@ -19,10 +19,9 @@ import {
 import { EditMissionDetailsHelper } from '@/client-side.Commons/dataLayer/model/mission/edit-mission-details';
 import type { MissionCreatePatchDto } from '@/client-side.Commons/dataLayer/open-api';
 import type { EditCreatingMission } from '@/pages/mission/create/create-mission';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
-import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
 import { copyToClipboard } from '@/pages/map/copy-to-clipboard';
 import type { ScreenProps } from '@/navigator/pages-config';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 /** ExpirationPeriodHours value meaning the team never expires. */
 export const INDEFINITE_PERIOD_ID = -1;
@@ -67,9 +66,10 @@ export function MissionSettingsPage({
   useEffect(() => {
     if (!hasLoadError || loadErrorShownRef.current) return;
     loadErrorShownRef.current = true;
-    GlobalAlert.ShowError(
-      getErrorMessage(creatingMissionQuery.error),
+    ShowApiErrorAlert(
+      creatingMissionQuery.error,
       t('Could not load the mission data'),
+      t('Please try again.'),
       undefined,
       () => navigation.replace('FirstChoicePage'),
     );
@@ -98,9 +98,10 @@ export function MissionSettingsPage({
       navigation.navigate('MissionDetailsPage');
     } catch (e) {
       console.warn(`MissionSettingsPage::onSubmit failed`, e);
-      GlobalAlert.ShowError(
-        getErrorMessage(e, t('Unknown error')),
+      ShowApiErrorAlert(
+        e,
         t('Could not save the team settings'),
+        t('Please try again.'),
       );
     } finally {
       isSubmittingRef.current = false;

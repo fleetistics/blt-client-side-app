@@ -11,13 +11,13 @@ import { useColorScheme } from '@/uiColorScheme/useColorScheme';
 import { NAV_THEME } from '@/uiColorScheme/constants';
 import { useGetMyUser } from '@/client-side.Commons/dataLayer/api/user/myUserApi';
 import { useCloseMissionMutation, useGetActiveMissionQuery, useLeaveMissionMutation } from '@/client-side.Commons/dataLayer/api/company/missionApi';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { ClientSideInfoProvider } from '@/client-side.Commons/userSession/ClientSideInfoProvider';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 import { MobileSessionKeyStore } from '@/client-side.Impl/userSession/MobileSessionKeyStore';
 import { GlobalNavigateReset } from '@/client-side.Impl/utils/global-navigate-app';
 import type { ScreenProps } from '@/navigator/pages-config';
 import { PIN_LENGTH, PinInput } from '@/components/ui/pin-input';
+import { ShowApiError } from '@/client-side.Commons/lib/show-api-error';
 
 type RowProps = {
     icon: LucideIcon;
@@ -161,7 +161,7 @@ export function SettingsPage({ navigation }: ScreenProps<'SettingsPage'>) {
                         await action();
                         GlobalNavigateReset('FirstChoicePage');
                     } catch (e) {
-                        GlobalToast.ShowError(`Error: ${getErrorMessage(e)}`);
+                        ShowApiError(e, `Couldn't ${title.toLowerCase()} - please try again`);
                     }
                 },
             },

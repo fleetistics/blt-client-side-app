@@ -18,7 +18,6 @@ import { isE2EMode, E2E_MOCK_LOCATION } from '@/app.Commons/testSupport/e2e-mode
 import { AppUserSettingsEnum } from '@/app.Commons/configs/user-settings-enum';
 import { MissionContextService, useMissionMapItems, useMissionMembers, useMissionPrimartTarget } from '@/client-side.Commons/services/missions/missionContextService';
 import { useAssignPrimaryTargetUserMutation, useGetActiveMissionQuery } from '@/client-side.Commons/dataLayer/api/company/missionApi';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 import { Crosshair, Eye, EyeOff, Mail, RefreshCw, Search, Tag, Triangle, TriangleAlert, Users, type LucideIcon } from '@/components/ui/icons';
 import type { ScreenProps } from '@/navigator/pages-config';
@@ -26,6 +25,7 @@ import { MapBottomTabs } from './MapBottomTabs';
 import { MapHeader } from './MapHeader';
 import { AVATAR_COLORS, MapMarkerPopup, type MarkerPopupData } from './MapMarkerPopup';
 import { ShareUpdateModal } from './ShareUpdateModal';
+import { ShowApiError } from '@/client-side.Commons/lib/show-api-error';
 
 // Approximate heights (dp) of the marker popup, used to keep the focused marker visible above it.
 /** Zoom level at which roughly 200 m of ground spans the phone screen width. */
@@ -178,7 +178,7 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
         try {
             await (hasMyAlert ? completeAlert(location) : createAlert(location)).unwrap();
         } catch (e) {
-            GlobalToast.ShowError(`Error ${hasMyAlert ? 'canceling' : 'creating'} alert: ${getErrorMessage(e)}`);
+            ShowApiError(e, hasMyAlert ? "Couldn't cancel the alert" : "Couldn't send the alert");
         }
     };
 
@@ -193,7 +193,7 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
             setSelected(null);
         } catch (e) {
             MissionContextService.SetPrimaryTarget(previousTarget ?? {});
-            GlobalToast.ShowError(`Error updating primary target: ${getErrorMessage(e)}`);
+            ShowApiError(e, "Couldn't change the primary target");
         }
     };
 

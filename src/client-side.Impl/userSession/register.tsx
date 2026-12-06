@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from '@/app.Commons/components/controls/alert
 import { Button } from '@/app.Commons/components/controls/button';
 import { Text } from '@/app.Commons/components/controls/text';
 import { useRegisterUser } from '@/client-side.Commons/dataLayer/api/auth/accountApi';
-import { getErrorMessage, getErrorStatus, getFieldErrors } from '@/client-side.Commons/dataLayer/core/apiError';
+import { getErrorDisplayMessage, getErrorStatus, getFieldErrors } from '@/client-side.Commons/dataLayer/core/apiError';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import { AuthCard, AuthField } from '@/client-side.Impl/userSession/auth-card';
 import type { NoAuthNavigation } from '@/client-side.Impl/userSession/noauth-routes';
@@ -65,8 +65,8 @@ export function RegisterPage() {
   const generalError =
     registerState.isError && !FIELDS.some((field) => fieldErrors[field])
       ? getErrorStatus(registerState.error) === 429
-        ? getErrorMessage(registerState.error, 'Too many attempts — please try again later')
-        : getErrorMessage(registerState.error, 'Could not create the account — please try again')
+        ? getErrorDisplayMessage(registerState.error, 'Too many attempts — please try again later')
+        : getErrorDisplayMessage(registerState.error, 'Could not create the account — please try again')
       : undefined;
 
   const field = (

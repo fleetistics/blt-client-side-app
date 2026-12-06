@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/app.Commons/components/controls/text';
 import { Input } from '@/app.Commons/components/controls/input';
 import { CircleCheck, Clock, MessageCircle, MessageSquare, X } from '@/components/ui/icons';
@@ -9,6 +9,7 @@ import { useGetMyUser } from '@/client-side.Commons/dataLayer/api/user/myUserApi
 import type { UserMessageWithReadStatusDto } from '@/client-side.Commons/dataLayer/open-api/models/UserMessageWithReadStatusDto';
 import { MapHeader } from './MapHeader';
 import { MapBottomTabs } from './MapBottomTabs';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 const MAX_LENGTH = 300;
 
@@ -91,8 +92,8 @@ export function UpdatesPage() {
         try {
             await sendMessage({ Message: chatText.trim(), ToUserId: chatUserId }).unwrap();
             setChatText('');
-        } catch {
-            Alert.alert('Error', 'Failed to send the message. Please try again.');
+        } catch (e) {
+            ShowApiErrorAlert(e, 'Message not sent', 'Failed to send the message. Please try again.');
         }
     };
 

@@ -11,6 +11,7 @@ import { LocationService } from '@/app.Commons/services/location/location-servic
 import { ShareUpdateModal } from './ShareUpdateModal';
 import { MapHeader } from './MapHeader';
 import { MapBottomTabs } from './MapBottomTabs';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 const RECENT_UPDATES_COUNT = 5;
 
@@ -73,8 +74,8 @@ export function HomePage() {
             } catch { /* send the alert without a location */ }
             await createAlert({ latitude, longitude }).unwrap();
             Alert.alert('Emergency Alert', 'Your alert has been sent.');
-        } catch {
-            Alert.alert('Error', 'Failed to send the emergency alert. Please try again.');
+        } catch (e) {
+            ShowApiErrorAlert(e, 'Emergency alert not sent', 'Failed to send the emergency alert. Please try again.');
         }
     };
 

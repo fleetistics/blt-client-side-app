@@ -13,6 +13,7 @@ import { ShareUpdateModal } from './ShareUpdateModal';
 import { useGetActiveMissionQuery } from '@/client-side.Commons/dataLayer/api/company/missionApi';
 import { MapHeader } from './MapHeader';
 import { MapBottomTabs } from './MapBottomTabs';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 const AVATAR_COLORS = ['#4caf50', '#2196f3', '#ff9800', '#9c27b0', '#e53935', '#00bcd4', '#ff5722', '#607d8b'];
 const EMPTY_IDS: number[] = [];
@@ -113,8 +114,8 @@ export function TeamPage() {
         }
         try {
             await createAlert({ userId, body: { Latitude: latitude, Longitude: longitude } }).unwrap();
-        } catch {
-            Alert.alert('Error', 'Failed to send the emergency alert. Please try again.');
+        } catch (e) {
+            ShowApiErrorAlert(e, 'Emergency alert not sent', 'Failed to send the emergency alert. Please try again.');
         }
     };
 
@@ -130,7 +131,7 @@ export function TeamPage() {
             {
                 text: 'Yes, cancel SOS',
                 style: 'destructive',
-                onPress: () => completeAlert({ userId }).unwrap().catch(() => Alert.alert('Error', 'Failed to cancel the SOS. Please try again.')),
+                onPress: () => completeAlert({ userId }).unwrap().catch((e) => ShowApiErrorAlert(e, 'SOS not cancelled', 'Failed to cancel the SOS. Please try again.')),
             },
         ]);
 

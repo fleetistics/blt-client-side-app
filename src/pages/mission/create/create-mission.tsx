@@ -20,8 +20,6 @@ import { MapIconPicker } from '@/app.Commons/components/team/map-icon-picker';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { useGetMyUser } from '@/client-side.Commons/dataLayer/api/user/myUserApi';
-import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import {
   EditUser,
   EditUserGroupKey,
@@ -36,6 +34,7 @@ import {
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 import { EditMissionDetails } from '@/client-side.Commons/dataLayer/model/mission/edit-mission-details';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 export type EditCreatingMission = Omit<FullMissionDto, 'MissionDetails'> & {
   CreatorUser?: EditUser;
@@ -75,9 +74,10 @@ export function CreateMissionPage({
     // Only the first error is shown; a second failing query must not stack another alert.
     if (!loadError || loadErrorShownRef.current) return;
     loadErrorShownRef.current = true;
-    GlobalAlert.ShowError(
-      getErrorMessage(loadError),
+    ShowApiErrorAlert(
+      loadError,
       t('Could not load the team data'),
+      t('Please try again.'),
       undefined,
       () => navigation.replace('FirstChoicePage'),
     );
@@ -132,9 +132,10 @@ export function CreateMissionPage({
       console.warn(`CreateMissionPage::onSubmit failed`, e);
       // unwrap() rejects with the RTK error, whose body carries the server's description of what
       // went wrong (validation message, ProblemDetails detail...) - show that, not a generic text.
-      GlobalAlert.ShowError(
-        getErrorMessage(e, t('Unknown error')),
+      ShowApiErrorAlert(
+        e,
         t('Could not create the team'),
+        t('Please try again.'),
       );
     } finally {
       isSubmittingRef.current = false;

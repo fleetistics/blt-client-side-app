@@ -8,9 +8,7 @@ import { PanelPage } from '@/components/ui/panel-page';
 
 import { PhoneField } from '@/app.Commons/components/form/phone-field';
 import { MapIconPicker } from '@/app.Commons/components/team/map-icon-picker';
-import { GlobalAlert } from '@/client-side.Commons/lib/global-alert';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import type { ScreenProps } from '@/navigator/pages-config';
 import { ControlField } from '@/app.Commons/components/form/control-field';
 import { SubmitButton } from '@/app.Commons/components/form/submit-button';
@@ -29,6 +27,7 @@ import {
 } from '@/client-side.Commons/dataLayer/model/user/edit-user';
 import type { UserPatchDto } from '@/client-side.Commons/dataLayer/open-api';
 import { StartMediaUpload } from '@/app.Commons/services/media-uploader/mediaUploadService';
+import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
 
 export function EditUserProfile({
   navigation,
@@ -81,9 +80,10 @@ export function EditUserProfile({
       }
     } catch (e) {
       console.warn(`EditUserProfile::onSubmit failed`, e);
-      GlobalAlert.ShowError(
-        getErrorMessage(e, t('Unknown error')),
+      ShowApiErrorAlert(
+        e,
         t('Could not save the profile'),
+        t('Please try again.'),
       );
     } finally {
       isSubmittingRef.current = false;

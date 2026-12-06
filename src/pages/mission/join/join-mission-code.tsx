@@ -14,7 +14,6 @@ import { SubmitButton } from '@/app.Commons/components/form/submit-button';
 import { Text } from '@/app.Commons/components/controls/text';
 import { GlobalToast } from '@/client-side.Commons/lib/global-toast';
 import { useJoinMissionByKeyMutation } from '@/client-side.Commons/dataLayer/api/company/missionApi';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import TeamUtils from '@/app.Commons/helpers/team-utils';
 import { QrCode } from '@/components/ui/icons';
 import { PanelPage } from '@/components/ui/panel-page';
@@ -25,6 +24,7 @@ import { checkSessionAsync } from '@/client-side.Commons/userSession/userSession
 import { UserSessionContext } from '@/client-side.Commons/userSession/userSessionContext';
 import { LocationReportEnabledManager } from '@/client-side.Impl/services/location-report-enabler';
 import { MissionContextService } from '@/client-side.Commons/services/missions/missionContextService';
+import { getErrorDisplayMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 
 type JoinMissionFormValues = {
   joinKey: string;
@@ -75,8 +75,8 @@ export function JoinMissionCodePage({
         }
       }
     } catch (e) {
-      const errorMsg = getErrorMessage(e, t('Could not join the mission'));
-      GlobalToast.ShowError(errorMsg);
+      // Shown once, on the join key field: the user fixes the key there.
+      const errorMsg = getErrorDisplayMessage(e, t('Could not join the mission'));
       form.setError('joinKey', { type: 'manual', message: errorMsg });
     }
   };
