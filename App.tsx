@@ -17,7 +17,6 @@ import { useEffect } from 'react';
 import { InitBackgroundHost } from '@/client-side.Impl/bootstrap/init-app-background';
 import { hideSplashOnce } from '@/client-side.Impl/bootstrap/splash-control';
 import { MediaUploadService } from '@/app.Commons/services/media-uploader/mediaUploadService';
-import { TeamContextService } from '@/app.Commons/services/team/teamContextService';
 import { initLogger } from '@/app.Commons/services/logging/logger';
 import { initCrashReporting } from '@/app.Commons/services/crashReporting/crashReporting';
 import { AppErrorBoundary } from '@/app.Commons/lib/app-error-boundary';
@@ -74,7 +73,6 @@ function App({ e2eMockMap }: AppProps) {
     console.log('Start App');
     appStateContext.InitAppStateListener();
     MediaUploadService.Create();
-    TeamContextService.Create();
     // Offline-first mutation queue: gives it its platform. What was queued before the app last
     // closed is loaded and sent once UserSessionProvider has a session (see
     // client-side.Commons/dataLayer/outbox).
