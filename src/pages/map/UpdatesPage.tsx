@@ -10,6 +10,7 @@ import type { UserMessageWithReadStatusDto } from '@/client-side.Commons/dataLay
 import { MapHeader } from './MapHeader';
 import { MapBottomTabs } from './MapBottomTabs';
 import { ShowApiErrorAlert } from '@/client-side.Commons/lib/show-api-error';
+import { UserMessage2UserStatus } from "@/client-side.Commons/dataLayer/model/messages/UserMessage2UserStatus";
 
 const MAX_LENGTH = 300;
 
@@ -49,7 +50,7 @@ export function UpdatesPage() {
         if (name) senderNames.set(u.Id, name);
     }
     const nameOf = (id?: number) => (id != null ? senderNames.get(id) : undefined) ?? (id != null ? `User ${id}` : 'Unknown');
-    const isUnreadForMe = (m: Msg) => m.UserId !== myId && m.UserReadStatusId == null;
+    const isUnreadForMe = (m: Msg) => m.UserId !== myId && m.UserReadStatusId == UserMessage2UserStatus.Unread;
 
     // Broadcasts stay as individual cards; direct messages are grouped into one chat per other user.
     const items: Item[] = (() => {
