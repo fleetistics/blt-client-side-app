@@ -26,6 +26,8 @@ import { MapHeader } from './MapHeader';
 import { AVATAR_COLORS, MapMarkerPopup, type MarkerPopupData } from './MapMarkerPopup';
 import { ShareUpdateModal } from './ShareUpdateModal';
 import { ShowApiError } from '@/client-side.Commons/lib/show-api-error';
+import { MissionPrimaryTargetUserStatus } from '@/client-side.Commons/dataLayer/model/mission/mission-const';
+import type { MissionPrimaryTargetUserDto } from '@/client-side.Commons/dataLayer/open-api';
 
 // Approximate heights (dp) of the marker popup, used to keep the focused marker visible above it.
 /** Zoom level at which roughly 200 m of ground spans the phone screen width. */
@@ -182,17 +184,28 @@ export function MapPage({ navigation, route }: ScreenProps<'MainMap'>) {
         }
     };
 
+    /**
+     * The assignment as the server will answer it, shown until the answer arrives: Active with the target, or
+     * Cancelled with no TargetUserId when the target is removed.
+     */
+    const optimisticPrimaryTarget = (userId: number | undefined): MissionPrimaryTargetUserDto => ({
+        TargetUserId: userId,
+        UpdatedByUserId: myUserId ?? undefined,
+        StatusId: userId == null ? MissionPrimaryTargetUserStatus.Cancelled : MissionPrimaryTargetUserStatus.Active,
+        LatestUpdate: Math.floor(Date.now() / 1000),
+    });
+
     /** Assigns the user as primary target, or removes the current target when `userId` is undefined. */
     const setPrimaryTarget = async (userId: number | undefined) => {
         if (missionId == null) return;
         // Optimistic: update the mission context right away; undone below if the server refuses.
         const previousTarget = primaryTarget;
-        MissionContextService.SetPrimaryTarget(userId == null ? {} : { TargetUserId: userId });
+        MissionContextService.SetPrimaryTarget(optimisticPrimaryTarget(userId));
         try {
             await assignPrimaryTarget({ missionId, body: userId == null ? {} : { TargetUserId: userId } }).unwrap();
             setSelected(null);
         } catch (e) {
-            MissionContextService.SetPrimaryTarget(previousTarget ?? {});
+            MissionContextService.SetPrimaryTarget(previousTarget ?? optimisticPrimaryTarget(undefined));
             ShowApiError(e, "Couldn't change the primary target");
         }
     };
