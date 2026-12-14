@@ -42,6 +42,7 @@ import { setRefreshFetchFn } from '@/client-side.Commons/dataLayer/core/apiSlice
 import { createTimerFreeFetch } from '@/client-side.Impl/network/timer-free-fetch';
 import { InitAppBackground } from '@/client-side.Impl/bootstrap/init-app-background';
 import { AppStateContext } from '@/client-side.Commons/services/missions/app-state-context';
+import { SubscriptionGate } from '@/client-side.Impl/subscription/subscription-gate';
 import { AppStateContextImpl } from '@/app.Commons/services/app-state-context-impl';
 
 
@@ -96,6 +97,7 @@ function App({ e2eMockMap }: AppProps) {
           <StatusBar barStyle={isDarkColorScheme ? 'light-content' : 'dark-content'} />
           {/* The PIN (if enabled in Settings) is asked before the session check starts. */}
           <InitBackgroundHost>
+          <SubscriptionGate>
           <PinGate skip={isE2EMode()}>
           <UserSessionProvider mockSession={isE2EMode() ? { UserId: -1, SessionId: -1, PlatformId: 1 } : undefined}>
             <UserSettingsProvider skipBlocking={isE2EMode()}>
@@ -107,6 +109,7 @@ function App({ e2eMockMap }: AppProps) {
             </UserSettingsProvider>
           </UserSessionProvider>
           </PinGate>
+          </SubscriptionGate>
           </InitBackgroundHost>
          </KeyboardProvider>
         </SafeAreaProvider>
