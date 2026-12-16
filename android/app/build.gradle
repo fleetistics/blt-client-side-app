@@ -83,7 +83,7 @@ def enableProguardInReleaseBuilds = false
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 // Secrets kept outside the repo (alongside the release keystore) so they never get committed.
-def secretsPropsFile = file("C:/keystores/pubsafe/blt-app-secrets.properties")
+def secretsPropsFile = file("C:/keystores/pubsafe/blt/blt-app-secrets.properties")
 def secretsProps = new Properties()
 if (!secretsPropsFile.exists()) {
     throw new GradleException(
@@ -97,6 +97,15 @@ if (secretsProps.getProperty("MAPS_API_KEY", "").trim().isEmpty()) {
 }
 if (secretsProps.getProperty("BG_GEO_LICENSE_ANDROID", "").trim().isEmpty()) {
     logger.warn("WARNING: BG_GEO_LICENSE_ANDROID is empty in ${secretsPropsFile.path}; the background-geolocation plugin runs unlicensed (debug only).")
+}
+
+// Release signing credentials, kept outside the repo next to the keystore.
+def keystorePropsFile = file("C:/keystores/pubsafe/blt/keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+} else {
+    logger.warn("WARNING: ${keystorePropsFile.path} not found; release builds will be signed with the debug key.")
 }
 
 // Single source of truth for the RN component name: app.json "name" (same value index.js registers).
@@ -116,7 +125,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "0.0.1"
+        versionName "1.0.0"
         buildConfigField "String", "MAIN_COMPONENT_NAME", "\"${appJsonName}\""
         manifestPlaceholders = [
             MAPS_API_KEY: secretsProps.getProperty("MAPS_API_KEY", ""),
@@ -134,15 +143,21 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (keystorePropsFile.exists()) {
+            release {
+                storeFile file(keystoreProps.getProperty("BLT_UPLOAD_STORE_FILE"))
+                storePassword keystoreProps.getProperty("BLT_UPLOAD_STORE_PASSWORD")
+                keyAlias keystoreProps.getProperty("BLT_UPLOAD_KEY_ALIAS")
+                keyPassword keystoreProps.getProperty("BLT_UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig keystorePropsFile.exists() ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
